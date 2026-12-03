@@ -2,8 +2,10 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth";
 import { FormError } from "../components";
+import { usePageTitle } from "../seo";
 
 export default function Login() {
+  usePageTitle("Log in");
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,6 +41,7 @@ export default function Login() {
         Password
         <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
       </label>
+      <p className="small right"><Link to="/forgot-password">Forgot password?</Link></p>
       <button type="submit" className="button" disabled={busy}>{busy ? "Logging in…" : "Log in"}</button>
       <p className="muted center">
         New here? <Link to="/signup" state={location.state}>Create an account</Link>

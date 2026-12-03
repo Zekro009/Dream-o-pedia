@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { Author, DreamBadges, formatDate, ThemeChip } from "../components";
 import { CommentSection, ReportButton } from "../discussion";
+import { usePageTitle } from "../seo";
 
 function Rating({ label, value }) {
   if (!value) return null;
@@ -24,6 +25,7 @@ export default function DreamDetail() {
   const [dream, setDream] = useState(null);
   const [emotionLabels, setEmotionLabels] = useState({});
   const [error, setError] = useState(null);
+  usePageTitle(dream?.title, dream?.content);
 
   useEffect(() => {
     api(`/dreams/${id}/`)

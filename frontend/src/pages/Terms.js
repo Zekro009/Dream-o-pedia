@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import site from "../siteConfig";
+import { usePageTitle } from "../seo";
 
 export default function Terms() {
+  usePageTitle("Terms of Use");
   const email = <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>;
   return (
     <article className="card prose legal">

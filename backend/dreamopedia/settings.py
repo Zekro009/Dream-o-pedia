@@ -104,6 +104,7 @@ REST_FRAMEWORK = {
         "comments": "60/hour",
         "votes": "600/hour",
         "reports": "30/hour",
+        "password_reset": "10/hour",
     },
 }
 

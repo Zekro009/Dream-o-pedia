@@ -4,6 +4,7 @@ from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
 from dreams.views import DreamViewSet, dream_options
+from dreamopedia.sitemap import sitemap
 from forum.views import CategoryViewSet, CommentViewSet, ReportViewSet, ThreadViewSet
 
 router = DefaultRouter()
@@ -20,6 +21,7 @@ def health(request):
 
 urlpatterns = [
     path("api/health/", health, name="health"),
+    path("api/sitemap.xml", sitemap, name="sitemap"),
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/dream-options/", dream_options, name="dream-options"),

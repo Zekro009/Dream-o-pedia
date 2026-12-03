@@ -6,6 +6,9 @@ const siteConfig = {
   country: "India",
   governingCity: "[Your city]",
   effectiveDate: "[Date of launch]",
+  // Your Buy Me a Coffee (or similar) page, e.g. "https://buymeacoffee.com/yourname".
+  // Leave empty to hide the support link.
+  supportUrl: "",
 };
 
 export default siteConfig;

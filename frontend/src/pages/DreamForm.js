@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { FieldError, FormError } from "../components";
+import { usePageTitle } from "../seo";
 
 function today() {
   const d = new Date();
@@ -50,6 +51,7 @@ function RatingPicker({ name, value, onChange, low, high }) {
 export default function DreamForm() {
   const { id } = useParams();
   const editing = Boolean(id);
+  usePageTitle(editing ? "Edit dream" : "Publish a dream");
   const navigate = useNavigate();
   const [form, setForm] = useState(EMPTY);
   const [options, setOptions] = useState(null);

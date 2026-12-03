@@ -1,7 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
+import site from "../siteConfig";
+import { usePageTitle } from "../seo";
 
 export default function About() {
+  usePageTitle("About");
   return (
     <article className="card prose">
       <h1>About Dream-o-pedia</h1>
@@ -33,6 +36,21 @@ export default function About() {
         Be kind, share your own dreams, and keep other people's identities out of them. The
         full guidelines are in our <Link to="/terms#guidelines">Terms of Use</Link>.
       </p>
+
+      {site.supportUrl && (
+        <>
+          <h2>Support Dream-o-pedia</h2>
+          <p>
+            Dream-o-pedia is free, has no tracking ads, and is run by one dreamer. If you enjoy
+            it, you can help cover the hosting costs.
+          </p>
+          <p>
+            <a href={site.supportUrl} target="_blank" rel="noopener noreferrer" className="button button-ghost">
+              ☕ Buy me a coffee
+            </a>
+          </p>
+        </>
+      )}
 
       <p>
         <Link to="/" className="button">Start exploring</Link>

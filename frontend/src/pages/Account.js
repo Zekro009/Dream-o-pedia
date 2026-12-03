@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, setToken } from "../api";
 import { useAuth } from "../auth";
 import { FieldError, FormError } from "../components";
+import { usePageTitle } from "../seo";
 
 const GENDERS = [
   ["", "Prefer not to say"],
@@ -13,6 +14,7 @@ const GENDERS = [
 ];
 
 export default function Account() {
+  usePageTitle("Your account");
   const { user } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState(null);
@@ -21,6 +23,23 @@ export default function Account() {
   const [password, setPassword] = useState("");
   const [deleteErrors, setDeleteErrors] = useState({});
   const [deleting, setDeleting] = useState(false);
+  const [pw, setPw] = useState({ current_password: "", new_password: "" });
+  const [pwErrors, setPwErrors] = useState({});
+  const [pwSaved, setPwSaved] = useState(false);
+
+  async function changePassword(e) {
+    e.preventDefault();
+    setPwErrors({});
+    setPwSaved(false);
+    try {
+      const res = await api("/auth/change-password/", { method: "POST", body: pw });
+      setToken(res.token);
+      setPw({ current_password: "", new_password: "" });
+      setPwSaved(true);
+    } catch (err) {
+      setPwErrors(err.data || {});
+    }
+  }
 
   useEffect(() => {
     api("/auth/me/").then(setProfile).catch((e) => setError(e.message));
@@ -101,6 +120,26 @@ export default function Account() {
         </p>
         <button className="button button-ghost" onClick={() => navigate("/my-dreams")}>Go to my dreams</button>
       </div>
+
+      <form className="card form" onSubmit={changePassword}>
+        <h2>Change password</h2>
+        <label>
+          Current password
+          <input type="password" value={pw.current_password} autoComplete="current-password" required
+            onChange={(e) => setPw({ ...pw, current_password: e.target.value })} />
+        </label>
+        <FieldError errors={pwErrors} name="current_password" />
+        <label>
+          New password
+          <input type="password" value={pw.new_password} autoComplete="new-password" minLength={8} required
+            onChange={(e) => setPw({ ...pw, new_password: e.target.value })} />
+        </label>
+        <FieldError errors={pwErrors} name="new_password" />
+        <div className="form-actions">
+          {pwSaved && <span className="muted">Password changed ✓ Other devices have been signed out.</span>}
+          <button type="submit" className="button">Change password</button>
+        </div>
+      </form>
 
       <form className="card form danger-zone" onSubmit={deleteAccount}>
         <h2>Delete account</h2>

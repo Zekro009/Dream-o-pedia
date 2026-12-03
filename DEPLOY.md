@@ -94,7 +94,35 @@ Open the Vercel URL: the site should load and you can sign up. 🎉
   reports, remove content, lock threads and manage categories.
 - Post a few of your own dreams so the site isn't empty.
 
-## 6. Custom domain (optional, ~₹550–1,000/year)
+## 6. Email (for "Forgot password")
+
+Render's free plan blocks normal email sending (SMTP), so the site sends email
+through a provider's web API. **Brevo** is free for 300 emails a day and works
+before you have a domain.
+
+1. Sign up at https://www.brevo.com (free plan).
+2. **Senders, domains & dedicated IPs → Senders → Add a sender**: use an email
+   address you control (ideally a project address, not your personal one, since
+   users will see it). Brevo sends a confirmation email; click the link.
+3. **SMTP & API → API Keys → Generate a new API key**. Copy it; it's shown once.
+4. Render → your API service → **Environment**, add:
+   - `EMAIL_PROVIDER` = `brevo`
+   - `EMAIL_API_KEY` = the key from step 3
+   - `EMAIL_FROM` = the sender address from step 2
+   - `FRONTEND_URL` = your website address, e.g. `https://dream-o-pedia-ssjx.vercel.app`
+     (no trailing slash; reset links point here)
+5. Save (Render redeploys), then test "Forgot password?" on the login page with
+   your own account.
+
+Once you have a domain, authenticate it in Brevo (**Senders, domains → Domains**)
+so emails come from e.g. `hello@dreamopedia.in` and are less likely to land in
+spam. Resend works too: set `EMAIL_PROVIDER=resend` and use a Resend API key and a
+sender on a domain you've verified there.
+
+Without these settings, password reset requests answer normally but no email is
+sent (the email is only written to Render's log).
+
+## 7. Custom domain (optional, ~₹550–1,000/year)
 
 1. Buy a domain such as `dreamopedia.in`. Compare the **renewal** price, not just
    the first-year offer; it's usually much higher.
@@ -106,6 +134,15 @@ Open the Vercel URL: the site should load and you can sign up. 🎉
      `CSRF_TRUSTED_ORIGINS=https://api.dreamopedia.in`
    - Vercel env: `REACT_APP_API_URL=https://api.dreamopedia.in/api`, then redeploy
 4. Render env: `CORS_ALLOWED_ORIGINS=https://dreamopedia.in,https://www.dreamopedia.in`
+   and `FRONTEND_URL=https://dreamopedia.in`
+5. In the code, change the site address in three places, then push:
+   - `frontend/.env.production`: `REACT_APP_SITE_URL` (link previews)
+   - `frontend/public/robots.txt`: the `Sitemap:` line
+   - `render.yaml`: `FRONTEND_URL`
+   If the API moves to `api.dreamopedia.in`, also update the `/sitemap.xml`
+   rewrite in `frontend/vercel.json`.
+6. Submit `https://dreamopedia.in/sitemap.xml` in Google Search Console
+   (https://search.google.com/search-console) so Google finds your pages.
 
 HTTPS certificates are created automatically by both services.
 

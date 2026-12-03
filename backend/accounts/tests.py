@@ -121,3 +121,86 @@ class DeleteAccountTests(APITestCase):
         self.assertEqual(r.status_code, 204)
         self.assertEqual(User.objects.count(), 0)
         self.assertEqual(Dream.objects.count(), 0)
+
+
+from unittest import mock
+
+from django.core.cache import cache
+
+
+class PasswordResetTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.client.post("/api/auth/signup/", {**SIGNUP, "date_of_birth": years_ago(30)})
+
+    def request_reset(self, email):
+        with mock.patch("accounts.views.send_email") as send:
+            r = self.client.post("/api/auth/password-reset/", {"email": email})
+        return r, send
+
+    def test_unknown_email_gets_same_answer_and_no_email(self):
+        r, send = self.request_reset("nobody@example.com")
+        self.assertEqual(r.status_code, 200)
+        send.assert_not_called()
+
+    def test_full_reset_flow(self):
+        r, send = self.request_reset("LUNA@example.com")
+        self.assertEqual(r.status_code, 200)
+        to, subject, text = send.call_args.args
+        self.assertEqual(to, "luna@example.com")
+        link = next(w for w in text.split() if "/reset-password/" in w)
+        uid, token = link.rstrip("/").split("/")[-2:]
+
+        weak = self.client.post("/api/auth/password-reset/confirm/", {"uid": uid, "token": token, "new_password": "123"})
+        self.assertEqual(weak.status_code, 400)
+        self.assertIn("new_password", weak.data)
+
+        ok = self.client.post("/api/auth/password-reset/confirm/", {"uid": uid, "token": token, "new_password": "brand-New-pass-77"})
+        self.assertEqual(ok.status_code, 200)
+        self.assertIn("token", ok.data)
+
+        # Link can't be reused, old password no longer works, new one does
+        again = self.client.post("/api/auth/password-reset/confirm/", {"uid": uid, "token": token, "new_password": "another-Pass-88"})
+        self.assertEqual(again.status_code, 400)
+        self.assertEqual(self.client.post("/api/auth/login/", {"username": "luna", "password": SIGNUP["password"]}).status_code, 400)
+        self.assertEqual(self.client.post("/api/auth/login/", {"username": "luna", "password": "brand-New-pass-77"}).status_code, 200)
+
+    def test_bad_token(self):
+        r = self.client.post("/api/auth/password-reset/confirm/", {"uid": "MQ", "token": "nope", "new_password": "brand-New-pass-77"})
+        self.assertEqual(r.status_code, 400)
+
+    def test_email_failure_is_reported(self):
+        from accounts.emails import EmailError
+        with mock.patch("accounts.views.send_email", side_effect=EmailError("down")):
+            r = self.client.post("/api/auth/password-reset/", {"email": "luna@example.com"})
+        self.assertEqual(r.status_code, 503)
+
+    def test_change_password(self):
+        token = self.client.post("/api/auth/login/", {"username": "luna", "password": SIGNUP["password"]}).data["token"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        bad = self.client.post("/api/auth/change-password/", {"current_password": "wrong", "new_password": "brand-New-pass-77"})
+        self.assertEqual(bad.status_code, 400)
+        ok = self.client.post("/api/auth/change-password/", {"current_password": SIGNUP["password"], "new_password": "brand-New-pass-77"})
+        self.assertEqual(ok.status_code, 200)
+        self.assertNotEqual(ok.data["token"], token)  # old sessions signed out
+
+
+class EmailSenderTests(APITestCase):
+    def test_brevo_request_shape(self):
+        from accounts import emails
+        env = {"EMAIL_PROVIDER": "brevo", "EMAIL_API_KEY": "k", "EMAIL_FROM": "hi@example.com"}
+        with mock.patch.dict("os.environ", env), mock.patch.object(emails, "_post") as post:
+            emails.send_email("a@b.com", "Subj", "Body")
+        url, headers, payload = post.call_args.args
+        self.assertIn("brevo.com", url)
+        self.assertEqual(headers, {"api-key": "k"})
+        self.assertEqual(payload["to"], [{"email": "a@b.com"}])
+
+    def test_resend_request_shape(self):
+        from accounts import emails
+        env = {"EMAIL_PROVIDER": "resend", "EMAIL_API_KEY": "k", "EMAIL_FROM": "hi@example.com"}
+        with mock.patch.dict("os.environ", env), mock.patch.object(emails, "_post") as post:
+            emails.send_email("a@b.com", "Subj", "Body")
+        url, headers, payload = post.call_args.args
+        self.assertIn("resend.com", url)
+        self.assertEqual(payload["to"], ["a@b.com"])

@@ -52,6 +52,8 @@ cd frontend && npm test
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Where the frontend is served from |
 | `DATABASE_URL` | local SQLite | e.g. a Postgres URL in production |
 | `CSRF_TRUSTED_ORIGINS` | none | HTTPS origin of the API, for the admin login on a custom domain |
+| `FRONTEND_URL` | `http://localhost:3000` | Website address, used in reset emails and the sitemap |
+| `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `EMAIL_FROM` | none | `brevo` or `resend`; without them emails are printed to the log |
 | `DJANGO_ADMIN_USERNAME` / `_EMAIL` / `_PASSWORD` | none | Creates the admin account on deploy (`manage.py ensure_admin`) |
 
 ## Deployment
@@ -66,7 +68,11 @@ all on free plans.
 | `POST /api/auth/signup/` | anyone | Create account (18+); returns a token |
 | `POST /api/auth/login/` | anyone | Username or email + password; returns a token |
 | `POST /api/auth/logout/` | signed in | Invalidate token |
-| `GET/PATCH /api/auth/me/` | signed in | Own profile |
+| `GET/PATCH/DELETE /api/auth/me/` | signed in | Own profile; DELETE (with password) deletes the account |
+| `POST /api/auth/password-reset/` | anyone | `{email}`: emails a reset link (same answer whether or not the email exists) |
+| `POST /api/auth/password-reset/confirm/` | anyone | `{uid, token, new_password}` from the emailed link |
+| `POST /api/auth/change-password/` | signed in | `{current_password, new_password}`; signs out other devices |
+| `GET /api/sitemap.xml` | anyone | Sitemap of public pages (served at `/sitemap.xml` on the website) |
 | `GET /api/dreams/` | anyone | Public and anonymous dreams. Filters: `q`, `tag`, `emotion`, `theme`, `type=lucid\|nightmare\|recurring`, `sleep_type`, `mine=true` |
 | `POST /api/dreams/` | signed in | Publish a dream |
 | `GET/PATCH/DELETE /api/dreams/<id>/` | read: anyone; edit: owner | Private dreams are visible only to their owner |

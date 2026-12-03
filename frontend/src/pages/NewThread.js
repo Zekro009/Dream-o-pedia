@@ -3,8 +3,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { FieldError, FormError } from "../components";
 import { useCategories } from "./Forum";
+import { usePageTitle } from "../seo";
 
 export default function NewThread() {
+  usePageTitle("Start a discussion");
   const categories = useCategories();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();

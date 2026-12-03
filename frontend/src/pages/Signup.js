@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { FieldError, FormError } from "../components";
+import { usePageTitle } from "../seo";
 
 const GENDERS = [
   ["", "Prefer not to say"],
@@ -13,6 +14,7 @@ const GENDERS = [
 ];
 
 export default function Signup() {
+  usePageTitle("Sign up");
   const { signup } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
+import { usePageTitle } from "../seo";
 
 const GROUPS = [
   ["theme", "Themes", "What happens in dreams"],
@@ -9,6 +10,7 @@ const GROUPS = [
 ];
 
 export default function Themes() {
+  usePageTitle("Browse dreams by theme", "Dreams sorted by theme: being chased, falling, flying, teeth falling out, lucid dreams, nightmares and more.");
   const [themes, setThemes] = useState(null);
 
   useEffect(() => {

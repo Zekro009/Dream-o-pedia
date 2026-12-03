@@ -171,3 +171,18 @@ class ThemeTests(APITestCase):
         DreamTheme.objects.all().delete()
         call_command("categorise_dreams", stdout=open("/dev/null", "w"))
         self.assertTrue(DreamTheme.objects.filter(theme__slug="flying").exists())
+
+
+class SitemapTests(APITestCase):
+    def test_sitemap_lists_public_dreams_only(self):
+        t = DreamTests.signup(self, "alice")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {t}")
+        pub = self.client.post("/api/dreams/", {"title": "a", "content": "b"}, format="json").data["id"]
+        priv = self.client.post("/api/dreams/", {"title": "a", "content": "b", "visibility": "private"}, format="json").data["id"]
+        self.client.credentials()
+        r = self.client.get("/api/sitemap.xml")
+        self.assertEqual(r.status_code, 200)
+        body = r.content.decode()
+        self.assertIn(f"/dreams/{pub}<", body)
+        self.assertNotIn(f"/dreams/{priv}<", body)
+        self.assertIn("/forum?category=lucid-dreaming", body)

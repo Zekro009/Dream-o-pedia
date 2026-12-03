@@ -1,8 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import site from "../siteConfig";
+import { usePageTitle } from "../seo";
 
 export default function Privacy() {
+  usePageTitle("Privacy Policy");
   const email = <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>;
   return (
     <article className="card prose legal">
@@ -85,7 +87,7 @@ export default function Privacy() {
       <h2>6. Sharing</h2>
       <p>We do not sell your personal data. We share it only:</p>
       <ul>
-        <li>with service providers who host and run the site for us (for example our hosting and database provider), under contracts that let them use it only to provide that service. Their servers may be located outside India;</li>
+        <li>with service providers who host and run the site for us (our hosting, database and email-sending providers), under contracts that let them use it only to provide that service. For example, your email address is passed to our email provider when we send you a password-reset link. Their servers may be located outside India;</li>
         <li>as de-identified research data, as described in section 5;</li>
         <li>when required by law, or to protect someone's safety.</li>
       </ul>

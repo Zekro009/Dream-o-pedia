@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { AuthorLine, CommentSection, ReportButton, VoteButtons } from "../discussion";
+import { usePageTitle } from "../seo";
 
 export default function ThreadPage() {
   const { id } = useParams();
@@ -11,6 +12,7 @@ export default function ThreadPage() {
   const [error, setError] = useState(null);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState({ title: "", body: "" });
+  usePageTitle(thread?.title, thread?.body);
 
   useEffect(() => {
     api(`/forum/threads/${id}/`)

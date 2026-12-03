@@ -1,3 +1,9 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Disallow: /account
+Disallow: /my-dreams
+Disallow: /publish
+Disallow: /reset-password/
+Disallow: /forgot-password
+Allow: /
+
+Sitemap: https://dream-o-pedia-ssjx.vercel.app/sitemap.xml
