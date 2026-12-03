@@ -108,3 +108,66 @@ class DreamTests(APITestCase):
         r = self.client.get("/api/dream-options/")
         self.assertEqual(r.status_code, 200)
         self.assertEqual(len(r.data["emotions"]), 14)
+
+
+class ThemeTests(APITestCase):
+    def setUp(self):
+        t = DreamTests.signup(self, "alice")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {t}")
+        self.token_alice = t
+
+    def post(self, content, **extra):
+        return self.client.post(
+            "/api/dreams/", {"title": "A dream", "content": content, **extra}, format="json"
+        ).data
+
+    def slugs(self, dream):
+        return {t["slug"] for t in dream["themes"] if not t.get("rejected")}
+
+    def test_themes_detected_on_create(self):
+        d = self.post("Something was chasing me through my old school and I was trapped.")
+        self.assertTrue({"being-chased", "school-exams", "trapped"} <= self.slugs(d))
+        chased = next(t for t in d["themes"] if t["slug"] == "being-chased")
+        self.assertIn("chasing", chased["matches"])
+
+    def test_common_false_positives_avoided(self):
+        d = self.post("My teeth were falling out. My late grandmother just watched.")
+        self.assertNotIn("falling", self.slugs(d))
+        self.assertNotIn("being-late", self.slugs(d))
+        self.assertTrue({"teeth", "deceased"} <= self.slugs(d))
+
+    def test_reclassified_when_text_edited(self):
+        d = self.post("I was flying over the city.")
+        self.assertIn("flying", self.slugs(d))
+        d = self.client.patch(f"/api/dreams/{d['id']}/", {"content": "I was swimming in the ocean."}, format="json").data
+        self.assertNotIn("flying", self.slugs(d))
+        self.assertIn("water", self.slugs(d))
+
+    def test_owner_can_reject_and_others_dont_see_rejected(self):
+        d = self.post("I was flying over the city.")
+        r = self.client.patch(f"/api/dreams/{d['id']}/", {"rejected_themes": ["city"]}, format="json").data
+        city = next(t for t in r["themes"] if t["slug"] == "city")
+        self.assertTrue(city["rejected"])
+        # Rejection survives an edit that still matches
+        self.client.patch(f"/api/dreams/{d['id']}/", {"content": "I was flying over the city at night."}, format="json")
+        self.client.credentials()
+        public = self.client.get(f"/api/dreams/{d['id']}/").data
+        self.assertNotIn("city", {t["slug"] for t in public["themes"]})
+        self.assertNotIn("matches", public["themes"][0])
+        self.assertEqual(self.client.get("/api/dreams/?theme=city").data["count"], 0)
+        self.assertEqual(self.client.get("/api/dreams/?theme=flying").data["count"], 1)
+
+    def test_theme_counts_in_options(self):
+        self.post("I was flying.")
+        self.post("Flying again!", visibility="private")
+        themes = {t["slug"]: t for t in self.client.get("/api/dream-options/").data["themes"]}
+        self.assertEqual(themes["flying"]["count"], 1)
+        self.assertEqual(themes["teeth"]["count"], 0)
+
+    def test_backfill_command(self):
+        from django.core.management import call_command
+        from dreams.models import Dream, DreamTheme
+        self.post("I was flying.")
+        DreamTheme.objects.all().delete()
+        call_command("categorise_dreams", stdout=open("/dev/null", "w"))
+        self.assertTrue(DreamTheme.objects.filter(theme__slug="flying").exists())

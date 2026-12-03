@@ -4,7 +4,9 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { DreamCard } from "../components";
 
-const FILTER_KEYS = ["q", "type", "emotion", "tag", "sleep_type"];
+const GROUP_LABELS = { theme: "Themes", setting: "Settings", character: "Characters" };
+
+const FILTER_KEYS = ["q", "type", "theme", "emotion", "tag", "sleep_type"];
 
 export default function DreamFeed({ mine = false }) {
   const { user } = useAuth();
@@ -90,6 +92,16 @@ export default function DreamFeed({ mine = false }) {
           <option value="nightmare">Nightmares</option>
           <option value="recurring">Recurring</option>
         </select>
+        <select value={filters.theme} onChange={(e) => updateFilter("theme", e.target.value)} aria-label="Theme">
+          <option value="">Any theme</option>
+          {Object.entries(GROUP_LABELS).map(([group, label]) => (
+            <optgroup key={group} label={label}>
+              {options?.themes.filter((t) => t.group === group).map((t) => (
+                <option key={t.slug} value={t.slug}>{t.name}{t.count ? ` (${t.count})` : ""}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
         <select value={filters.emotion} onChange={(e) => updateFilter("emotion", e.target.value)} aria-label="Emotion">
           <option value="">Any emotion</option>
           {options?.emotions.map((em) => (
@@ -108,6 +120,9 @@ export default function DreamFeed({ mine = false }) {
       {(filters.tag || hasFilters) && (
         <p className="active-filters">
           {filters.tag && <span className="tag">#{filters.tag}</span>}
+          {filters.theme && options && (
+            <span className="theme-chip">{options.themes.find((t) => t.slug === filters.theme)?.name || filters.theme}</span>
+          )}
           <button
             className="link-button"
             onClick={() => {
@@ -118,6 +133,18 @@ export default function DreamFeed({ mine = false }) {
             Clear filters
           </button>
         </p>
+      )}
+
+      {!mine && !hasFilters && options?.themes.some((t) => t.count > 0) && (
+        <div className="tags popular-tags">
+          <span className="muted">Common themes:</span>
+          {[...options.themes].filter((t) => t.count > 0).sort((a, b) => b.count - a.count).slice(0, 8).map((t) => (
+            <button key={t.slug} className={`theme-chip theme-${t.group}`} onClick={() => updateFilter("theme", t.slug)}>
+              {t.name} <span className="muted">{t.count}</span>
+            </button>
+          ))}
+          <Link to="/themes" className="small">All themes →</Link>
+        </div>
       )}
 
       {!mine && options?.popular_tags.length > 0 && !filters.tag && (

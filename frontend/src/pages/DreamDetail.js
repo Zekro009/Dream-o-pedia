@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
-import { Author, DreamBadges, formatDate } from "../components";
+import { Author, DreamBadges, formatDate, ThemeChip } from "../components";
 import { CommentSection, ReportButton } from "../discussion";
 
 function Rating({ label, value }) {
@@ -33,6 +33,16 @@ export default function DreamDetail() {
       .then((o) => setEmotionLabels(Object.fromEntries(o.emotions.map((e) => [e.code, e.label]))))
       .catch(() => {});
   }, [id]);
+
+  async function toggleTheme(slug) {
+    const rejected = dream.themes.filter((t) => t.rejected).map((t) => t.slug);
+    const next = rejected.includes(slug) ? rejected.filter((s) => s !== slug) : [...rejected, slug];
+    try {
+      setDream(await api(`/dreams/${id}/`, { method: "PATCH", body: { rejected_themes: next } }));
+    } catch (e) {
+      setError(e.message);
+    }
+  }
 
   async function handleDelete() {
     if (!window.confirm("Delete this dream permanently? This can't be undone.")) return;
@@ -81,6 +91,29 @@ export default function DreamDetail() {
           </div>
         )}
       </div>
+
+      {dream.themes.length > 0 && (
+        <div className="themes-box">
+          <div className="themes-head">
+            <span className="muted small">Detected themes</span>
+            {dream.is_owner && <span className="muted small">Wrong one? Click ✕ to remove it.</span>}
+          </div>
+          <div className="tags">
+            {dream.themes.map((t) =>
+              dream.is_owner ? (
+                <span key={t.slug} className={`theme-chip-wrap ${t.rejected ? "rejected" : ""}`}>
+                  <ThemeChip theme={t} />
+                  <button className="chip-x" onClick={() => toggleTheme(t.slug)}
+                    aria-label={t.rejected ? `Restore ${t.name}` : `Remove ${t.name}`}
+                    title={t.rejected ? "Restore" : "Remove"}>{t.rejected ? "↺" : "✕"}</button>
+                </span>
+              ) : (
+                <ThemeChip key={t.slug} theme={t} />
+              )
+            )}
+          </div>
+        </div>
+      )}
 
       {dream.emotions.length > 0 && (
         <div className="tags">

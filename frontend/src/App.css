@@ -246,3 +246,34 @@ textarea { resize: vertical; }
 .modal h2 { margin-top: 0; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 18px; }
 .modal-close { margin-top: 14px; }
+
+/* Themes */
+.theme-chip {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; text-decoration: none;
+  border-radius: 6px; padding: 3px 9px; border: 1px solid var(--card-border); color: var(--text);
+  background: rgba(255,255,255,0.04); cursor: pointer;
+}
+.theme-chip:hover { border-color: var(--accent); }
+.theme-theme { border-color: rgba(185,164,255,0.35); }
+.theme-setting { border-color: rgba(127,212,232,0.35); }
+.theme-character { border-color: rgba(255,210,120,0.35); }
+.themes-box { background: rgba(0,0,0,0.18); border-radius: 10px; padding: 10px 14px; margin: 14px 0; }
+.themes-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.theme-chip-wrap { display: inline-flex; align-items: center; }
+.theme-chip-wrap .theme-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.theme-chip-wrap.rejected .theme-chip { opacity: 0.4; text-decoration: line-through; }
+.chip-x {
+  border: 1px solid var(--card-border); border-left: none; background: rgba(255,255,255,0.04); color: var(--muted);
+  border-radius: 0 6px 6px 0; padding: 3px 7px; cursor: pointer; font-size: 0.75rem; line-height: 1.4;
+}
+.chip-x:hover { color: var(--danger); }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-top: 10px; }
+.theme-tile {
+  position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px;
+  padding: 10px 12px; border-radius: 10px; border: 1px solid var(--card-border); color: var(--text); text-decoration: none;
+}
+.theme-tile:hover { border-color: var(--accent); }
+.theme-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); opacity: 0.7; }
+.theme-setting .theme-bar { background: var(--accent-2); }
+.theme-character .theme-bar { background: #ffd278; }
+.filters select optgroup { color: #15122e; }
