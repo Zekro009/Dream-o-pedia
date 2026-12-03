@@ -18,6 +18,7 @@ cd backend
 python -m venv venv
 # Windows: venv\Scripts\activate    macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env               # Windows: copy .env.example .env
 python manage.py migrate
 python manage.py createsuperuser   # optional, for /admin
 python manage.py runserver
@@ -45,11 +46,18 @@ cd frontend && npm test
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `DJANGO_SECRET_KEY` | dev-only key | **Must** be set in production |
-| `DJANGO_DEBUG` | `True` | Set to `False` in production |
+| `DJANGO_DEBUG` | `False` | `True` only for local development (set in `backend/.env`) |
+| `DJANGO_SECRET_KEY` | none | Required whenever DEBUG is off |
 | `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated hostnames |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Where the frontend is served from |
 | `DATABASE_URL` | local SQLite | e.g. a Postgres URL in production |
+| `CSRF_TRUSTED_ORIGINS` | none | HTTPS origin of the API, for the admin login on a custom domain |
+| `DJANGO_ADMIN_USERNAME` / `_EMAIL` / `_PASSWORD` | none | Creates the admin account on deploy (`manage.py ensure_admin`) |
+
+## Deployment
+
+See **[DEPLOY.md](DEPLOY.md)**: Vercel (website) + Render (API) + Neon (database),
+all on free plans.
 
 ## API overview
 
