@@ -74,12 +74,12 @@ export default function Signup() {
         </button>
       </div>
       <p className="hint">
-        This is the only name others will ever see. Don't use your real name. You can also post
+        This is the only name other users will see. Don't use your real name. You can also post
         any dream anonymously.
       </p>
       <FieldError errors={errors} name="username" />
       <label>
-        Email <span className="muted small">(private, never shown)</span>
+        Email <span className="muted small">(never shown to other users)</span>
         <input type="email" value={form.email} onChange={set("email")} autoComplete="email" required />
       </label>
       <FieldError errors={errors} name="email" />
@@ -96,10 +96,9 @@ export default function Signup() {
       <FieldError errors={errors} name="date_of_birth" />
 
       <details className="optional">
-        <summary>Optional: help dream research</summary>
+        <summary>Optional details</summary>
         <p className="muted small">
-          These are never shown publicly. Research data only ever uses coarse age ranges,
-          never your exact birth date or username.
+          Never shown to other users. See the <Link to="/privacy" target="_blank">Privacy Policy</Link> for how they're used.
         </p>
         <label>
           Gender
@@ -116,7 +115,8 @@ export default function Signup() {
       <label className="check">
         <input type="checkbox" checked={form.accept_terms} onChange={set("accept_terms")} />
         <span>
-          I'm 18 or older and I agree to the <Link to="/about#guidelines" target="_blank">community guidelines</Link>.
+          I'm 18 or older, and I agree to the <Link to="/terms" target="_blank">Terms of Use</Link> and
+          the <Link to="/privacy" target="_blank">Privacy Policy</Link>.
         </span>
       </label>
       <FieldError errors={errors} name="accept_terms" />

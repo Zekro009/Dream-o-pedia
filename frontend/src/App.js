@@ -3,11 +3,14 @@ import { BrowserRouter as Router, Link, Navigate, NavLink, Route, Routes, useLoc
 import "./App.css";
 import { AuthProvider, useAuth } from "./auth";
 import About from "./pages/About";
+import Account from "./pages/Account";
 import DreamDetail from "./pages/DreamDetail";
 import DreamFeed from "./pages/DreamFeed";
 import DreamForm from "./pages/DreamForm";
 import Login from "./pages/Login";
+import Privacy from "./pages/Privacy";
 import Signup from "./pages/Signup";
+import Terms from "./pages/Terms";
 
 function Header() {
   const { user, logout } = useAuth();
@@ -25,7 +28,7 @@ function Header() {
         <NavLink to="/about">About</NavLink>
         {user ? (
           <>
-            <span className="nav-user">@{user.username}</span>
+            <NavLink to="/account" className="nav-user">@{user.username}</NavLink>
             <button className="link-button" onClick={() => logout().then(() => navigate("/"))}>
               Log out
             </button>
@@ -74,11 +77,19 @@ function App() {
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/about" element={<About />} />
+            <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </main>
         <footer className="site-footer">
-          Dream-o-pedia · a community dream journal for dream science
+          <span>Dream-o-pedia · a community dream journal</span>
+          <nav>
+            <Link to="/about">About</Link>
+            <Link to="/privacy">Privacy Policy</Link>
+            <Link to="/terms">Terms of Use</Link>
+          </nav>
         </footer>
       </Router>
     </AuthProvider>

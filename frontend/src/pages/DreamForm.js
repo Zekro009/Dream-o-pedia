@@ -130,7 +130,7 @@ export default function DreamForm() {
       <h1>{editing ? "Edit your dream" : "Publish a dream"}</h1>
       <p className="muted">
         Write it down as soon as you can after waking. Every field except the title and the
-        dream itself is optional, but the more you add, the more useful it is for research.
+        dream itself is optional, but the more you add, the easier it is to spot patterns in your dreams.
       </p>
       <FormError error={formError} />
 
@@ -216,8 +216,8 @@ export default function DreamForm() {
       <fieldset>
         <legend>Privacy</legend>
         <p className="hint">
-          These settings control what other users see. The site team can see who posted every
-          dream, for moderation and research. <a href="/about" target="_blank" rel="noreferrer">Learn more</a>
+          Controls what other users see. The site team can always see who posted a dream.{" "}
+          <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>
         </p>
         {(options?.visibility || []).map((v) => (
           <label key={v.code} className="check">
@@ -228,8 +228,8 @@ export default function DreamForm() {
         <label className="check consent">
           <input type="checkbox" checked={form.research_consent} onChange={set("research_consent")} />
           <span>
-            Include this dream in the research dataset, under a random ID. Your pen name and
-            email are never included, and you can change this at any time.
+            Optional: allow this dream to be used for dream research, without your pen name or
+            other details that identify you. You can change this later.
           </span>
         </label>
       </fieldset>

@@ -99,3 +99,25 @@ class LoginTests(APITestCase):
         self.assertEqual(r.data["country"], "India")
         self.assertEqual(self.client.post("/api/auth/logout/").status_code, 204)
         self.assertEqual(self.client.get("/api/auth/me/").status_code, 401)
+
+
+class DeleteAccountTests(APITestCase):
+    def test_delete_account_removes_user_and_dreams(self):
+        from django.contrib.auth.models import User
+        from dreams.models import Dream
+
+        token = self.client.post(
+            "/api/auth/signup/", {**SIGNUP, "date_of_birth": years_ago(30)}
+        ).data["token"]
+        self.client.credentials(HTTP_AUTHORIZATION=f"Token {token}")
+        self.client.post("/api/dreams/", {"title": "t", "content": "c"}, format="json")
+        self.assertEqual(Dream.objects.count(), 1)
+
+        r = self.client.delete("/api/auth/me/", {"password": "wrong"}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(User.objects.count(), 1)
+
+        r = self.client.delete("/api/auth/me/", {"password": SIGNUP["password"]}, format="json")
+        self.assertEqual(r.status_code, 204)
+        self.assertEqual(User.objects.count(), 0)
+        self.assertEqual(Dream.objects.count(), 0)

@@ -59,8 +59,8 @@ export default function DreamFeed({ mine = false }) {
         <section className="hero">
           <h1>Wander into the world of dreams</h1>
           <p>
-            Read dreams shared by people around the world, and add your own to a growing
-            open record for dream science.
+            Read dreams shared by people around the world, and share your own, under a pen
+            name or completely anonymously.
           </p>
           {!user && (
             <p>

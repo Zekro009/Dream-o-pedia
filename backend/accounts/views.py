@@ -50,11 +50,20 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 
-class MeView(generics.RetrieveUpdateAPIView):
+class MeView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = MeSerializer
 
     def get_object(self):
         return self.request.user
+
+    def destroy(self, request, *args, **kwargs):
+        """Permanently delete the account and all its dreams. Requires the password."""
+        if not request.user.check_password(request.data.get("password") or ""):
+            return Response(
+                {"password": ["Incorrect password."]}, status=status.HTTP_400_BAD_REQUEST
+            )
+        request.user.delete()  # cascades to profile, dreams and token
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class SuggestUsernameView(APIView):

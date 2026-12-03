@@ -167,3 +167,15 @@ textarea { resize: vertical; }
 .input-with-button input { flex: 1; }
 .input-with-button .button { margin-top: 4px; white-space: nowrap; }
 .hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
+
+.site-footer { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.site-footer nav { display: flex; gap: 18px; }
+.site-footer a { color: var(--muted); }
+.site-footer a:hover { color: var(--text); }
+
+.legal h2 { font-size: 1.15rem; margin-top: 1.6em; }
+.legal table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 10px 0; }
+.legal th, .legal td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--card-border); vertical-align: top; }
+.legal th { color: var(--accent); font-weight: normal; }
+.danger-zone { border-color: rgba(255, 123, 138, 0.35); }
+@media (max-width: 600px) { .legal table { font-size: 0.82rem; } }

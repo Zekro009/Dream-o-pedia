@@ -99,7 +99,7 @@ export default function DreamDetail() {
         <div className="owner-bar">
           <span className="muted">
             {dream.visibility === "private" ? "Only you can see this." : dream.visibility === "anonymous" ? "Shared anonymously." : "Shared publicly."}{" "}
-            {dream.research_consent ? "Included in the research dataset." : "Not included in research."}
+            {dream.research_consent ? "Shared for research (without your pen name)." : "Not shared for research."}
           </span>
           <span>
             <Link to={`/dreams/${dream.id}/edit`} className="button button-ghost">Edit</Link>{" "}
