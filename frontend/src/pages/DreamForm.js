@@ -57,6 +57,7 @@ export default function DreamForm() {
   const [formError, setFormError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(!editing);
+  const [askConsent, setAskConsent] = useState(false);
 
   useEffect(() => {
     api("/dream-options/").then(setOptions).catch(() => {});
@@ -96,13 +97,20 @@ export default function DreamForm() {
     }));
   }
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
+    if (editing) save(form.research_consent);
+    else setAskConsent(true);
+  }
+
+  async function save(researchConsent) {
+    setAskConsent(false);
     setSaving(true);
     setErrors({});
     setFormError(null);
     const body = {
       ...form,
+      research_consent: researchConsent,
       bedtime: form.bedtime || null,
       wake_time: form.wake_time || null,
       sleep_quality: form.sleep_quality || null,
@@ -225,14 +233,40 @@ export default function DreamForm() {
             {v.label}
           </label>
         ))}
+        {editing && (
         <label className="check consent">
           <input type="checkbox" checked={form.research_consent} onChange={set("research_consent")} />
           <span>
             Optional: allow this dream to be used for dream research, without your pen name or
-            other details that identify you. You can change this later.
+            other details that identify you.
           </span>
         </label>
+        )}
       </fieldset>
+
+      {askConsent && (
+        <div className="modal-backdrop" role="presentation">
+          <div className="modal card" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+            <h2 id="consent-title">One last question</h2>
+            <p>
+              Can this dream be used for <strong>dream research</strong>? It would be included
+              without your pen name, email or anything else that identifies you.
+            </p>
+            <p className="muted small">
+              Your answer doesn't change anything else. Your dream is published either way, and
+              you can change this later by editing the dream.{" "}
+              <a href="/privacy" target="_blank" rel="noreferrer">Privacy Policy</a>
+            </p>
+            <div className="modal-actions">
+              <button type="button" className="button button-ghost" onClick={() => save(false)}>No, don't use it</button>
+              <button type="button" className="button" onClick={() => save(true)}>Yes, it can be used</button>
+            </div>
+            <button type="button" className="link-button small modal-close" onClick={() => setAskConsent(false)}>
+              ← Back to editing
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="form-actions">
         <button type="button" className="button button-ghost" onClick={() => navigate(-1)}>Cancel</button>
