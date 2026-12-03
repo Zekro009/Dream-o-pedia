@@ -215,6 +215,10 @@ export default function DreamForm() {
 
       <fieldset>
         <legend>Privacy</legend>
+        <p className="hint">
+          These settings control what other users see. The site team can see who posted every
+          dream, for moderation and research. <a href="/about" target="_blank" rel="noreferrer">Learn more</a>
+        </p>
         {(options?.visibility || []).map((v) => (
           <label key={v.code} className="check">
             <input type="radio" name="visibility" value={v.code} checked={form.visibility === v.code} onChange={set("visibility")} />
@@ -224,8 +228,8 @@ export default function DreamForm() {
         <label className="check consent">
           <input type="checkbox" checked={form.research_consent} onChange={set("research_consent")} />
           <span>
-            Include this dream in the anonymised research dataset. Your username is never
-            included, and you can change this at any time.
+            Include this dream in the research dataset, under a random ID. Your pen name and
+            email are never included, and you can change this at any time.
           </span>
         </label>
       </fieldset>

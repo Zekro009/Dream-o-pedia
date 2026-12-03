@@ -59,9 +59,9 @@ class Dream(models.Model):
         NAP = "nap", "Nap"
 
     class Visibility(models.TextChoices):
-        PUBLIC = "public", "Public (shows my username)"
-        ANONYMOUS = "anonymous", "Anonymous (hides my username)"
-        PRIVATE = "private", "Private (only I can see it)"
+        PUBLIC = "public", "Public (shows my pen name)"
+        ANONYMOUS = "anonymous", "Anonymous (other users won't see my pen name)"
+        PRIVATE = "private", "Private (hidden from other users)"
 
     class Audience(models.TextChoices):
         # Only "adult" is used for now. A separate, walled-off teen section

@@ -23,10 +23,20 @@ export default function About() {
       <p>
         You don't need an account to read, so readers are completely anonymous. Members
         post under a pen name, and there are no public profiles or follower lists: nobody
-        can click your name to browse everything you've posted. Your email and date of birth
-        are never shown to anyone, and your pen name is never included in research data. Research
-        exports only include dreams you've opted in, with coarse details like an age range.
-        You can edit or delete your dreams at any time.
+        can click your name to browse everything you've posted. Other users never see your
+        email, date of birth or other profile details.
+      </p>
+      <p>
+        <strong>What the Dream-o-pedia team can see:</strong> anonymous and private dreams
+        are hidden from other users, but they stay linked to your account, and a small team
+        running the site can see who posted them. We use this for moderation, and so that
+        your dreams can be studied together over time in research.
+      </p>
+      <p>
+        <strong>Research data:</strong> only dreams you opt in are included. Each person
+        appears under a random ID, never their pen name, email or exact date of birth, with
+        coarse details like an age range, gender and country. You can edit or delete your
+        dreams, or change your research choice, at any time.
       </p>
 
       <h2 id="guidelines">Community guidelines</h2>
