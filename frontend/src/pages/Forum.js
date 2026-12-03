@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { timeAgo, VoteButtons } from "../discussion";
+import { usePageTitle } from "../seo";
 
 const SORTS = [["hot", "🔥 Hot"], ["new", "✨ New"], ["top", "⬆ Top"]];
 
@@ -45,6 +46,7 @@ export default function Forum() {
   const q = searchParams.get("q") || "";
   const page = Number(searchParams.get("page") || 1);
   const current = categories.find((c) => c.slug === category);
+  usePageTitle(current ? `${current.name} discussions` : "Discussions", current?.description);
 
   useEffect(() => {
     setData(null);

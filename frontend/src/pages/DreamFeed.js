@@ -3,6 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { useAuth } from "../auth";
 import { DreamCard } from "../components";
+import { usePageTitle } from "../seo";
 
 const GROUP_LABELS = { theme: "Themes", setting: "Settings", character: "Characters" };
 
@@ -19,6 +20,7 @@ export default function DreamFeed({ mine = false }) {
   const page = Number(searchParams.get("page") || 1);
   const filters = Object.fromEntries(FILTER_KEYS.map((k) => [k, searchParams.get(k) || ""]));
   const filterKey = searchParams.toString();
+  usePageTitle(mine ? "My dreams" : filters.theme && options ? `Dreams about ${((options.themes || []).find((t) => t.slug === filters.theme)?.name || "").toLowerCase()}` : null);
 
   useEffect(() => {
     api("/dream-options/").then(setOptions).catch(() => {});

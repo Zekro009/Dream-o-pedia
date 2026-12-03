@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from "react";
 import { onSlowRequests } from "./api";
+import site from "./siteConfig";
+import { usePageTitle } from "./seo";
 import { BrowserRouter as Router, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import { AuthProvider, useAuth } from "./auth";
 import About from "./pages/About";
 import Account from "./pages/Account";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import DreamDetail from "./pages/DreamDetail";
 import DreamFeed from "./pages/DreamFeed";
 import DreamForm from "./pages/DreamForm";
@@ -72,6 +76,7 @@ function RequireAuth({ children }) {
 }
 
 function NotFound() {
+  usePageTitle("Page not found");
   return (
     <div className="card center">
       <h1>Lost in a dream</h1>
@@ -100,6 +105,8 @@ function App() {
             <Route path="/forum/t/:id" element={<ThreadPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password/:uid/:token" element={<ResetPassword />} />
             <Route path="/about" element={<About />} />
             <Route path="/account" element={<RequireAuth><Account /></RequireAuth>} />
             <Route path="/privacy" element={<Privacy />} />
@@ -113,6 +120,9 @@ function App() {
             <Link to="/about">About</Link>
             <Link to="/privacy">Privacy Policy</Link>
             <Link to="/terms">Terms of Use</Link>
+            {site.supportUrl && (
+              <a href={site.supportUrl} target="_blank" rel="noopener noreferrer">☕ Support Dream-o-pedia</a>
+            )}
           </nav>
         </footer>
       </Router>

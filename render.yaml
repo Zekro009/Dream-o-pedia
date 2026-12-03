@@ -31,6 +31,14 @@ services:
         sync: false   # e.g. api.dreamopedia.in (the onrender.com name is added automatically)
       - key: CSRF_TRUSTED_ORIGINS
         sync: false   # e.g. https://api.dreamopedia.in (only needed with a custom API domain)
+      - key: FRONTEND_URL
+        value: https://dream-o-pedia-ssjx.vercel.app   # change when you get your own domain
+      - key: EMAIL_PROVIDER
+        sync: false   # brevo or resend (see DEPLOY.md)
+      - key: EMAIL_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        sync: false   # the verified sender address
       - key: DJANGO_ADMIN_USERNAME
         sync: false
       - key: DJANGO_ADMIN_EMAIL
