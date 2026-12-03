@@ -1,7 +1,79 @@
-from rest_framework import viewsets
-from .models import Dream
+from django.db.models import Count, Q
+from rest_framework import permissions, viewsets
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+
+from .models import Dream, Emotion, Tag
 from .serializers import DreamSerializer
 
+
+class IsOwnerOrReadOnly(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return request.method in permissions.SAFE_METHODS or obj.user_id == request.user.id
+
+
 class DreamViewSet(viewsets.ModelViewSet):
-    queryset = Dream.objects.all()
+    """
+    Anyone can read public and anonymous dreams. Signing in is needed to post,
+    and only the author can edit or delete a dream or see their private ones.
+
+    Query parameters for the list:
+      q=<text>         search title and content
+      tag=<name>       dreams with this tag
+      emotion=<code>   dreams with this emotion
+      type=lucid|nightmare|recurring
+      sleep_type=night|nap
+      mine=true        only my dreams (including private)
+    """
+
     serializer_class = DreamSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+
+    def get_queryset(self):
+        user = self.request.user
+        visible = Q(visibility__in=[Dream.Visibility.PUBLIC, Dream.Visibility.ANONYMOUS])
+        if user.is_authenticated:
+            visible |= Q(user=user)
+        qs = (
+            Dream.objects.filter(visible, audience=Dream.Audience.ADULT)
+            .select_related("user")
+            .prefetch_related("emotions", "tags")
+        )
+
+        params = self.request.query_params
+        if params.get("mine") == "true" and user.is_authenticated:
+            qs = qs.filter(user=user)
+        if q := params.get("q"):
+            qs = qs.filter(Q(title__icontains=q) | Q(content__icontains=q))
+        if tag := params.get("tag"):
+            qs = qs.filter(tags__name=tag)
+        if emotion := params.get("emotion"):
+            qs = qs.filter(emotions__code=emotion)
+        dream_type = params.get("type")
+        if dream_type in {"lucid", "nightmare", "recurring"}:
+            qs = qs.filter(**{f"is_{dream_type}": True})
+        if sleep_type := params.get("sleep_type"):
+            qs = qs.filter(sleep_type=sleep_type)
+        return qs.distinct()
+
+    def perform_create(self, serializer):
+        serializer.save(user=self.request.user, audience=Dream.Audience.ADULT)
+
+
+@api_view(["GET"])
+@permission_classes([permissions.AllowAny])
+def dream_options(request):
+    """Choices the frontend needs to build the post form and filters."""
+    popular_tags = (
+        Tag.objects.filter(dreams__visibility__in=["public", "anonymous"])
+        .annotate(n=Count("dreams"))
+        .order_by("-n")[:20]
+    )
+    return Response(
+        {
+            "emotions": [{"code": e.code, "label": e.label} for e in Emotion.objects.all()],
+            "sleep_types": [{"code": c, "label": l} for c, l in Dream.SleepType.choices],
+            "visibility": [{"code": c, "label": l} for c, l in Dream.Visibility.choices],
+            "popular_tags": [t.name for t in popular_tags],
+        }
+    )

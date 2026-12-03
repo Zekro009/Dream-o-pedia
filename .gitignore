@@ -1,0 +1,18 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.sqlite3
+staticfiles/
+.env
+
+# Node
+node_modules/
+frontend/build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

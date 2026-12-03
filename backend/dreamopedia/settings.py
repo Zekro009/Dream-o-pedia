@@ -1,28 +1,27 @@
 import os
 from pathlib import Path
+
 import dj_database_url
-
-
-# Default database configuration
-DATABASES = {
-    'default': dj_database_url.config(default='postgres://localhost')
-}
-
-# Optionally, you can specify additional parameters for your database
-DATABASES['default'].update({
-    'CONN_MAX_AGE': 600,
-    'OPTIONS': {
-        'sslmode': 'require',
-    }
-})
-
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'your-secret-key')
-ALLOWED_HOSTS = [ 'localhost']
-DEBUG = False
-STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+# Configure through environment variables; the defaults are for local development.
+SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "dev-only-insecure-key")
+DEBUG = os.getenv("DJANGO_DEBUG", "True") == "True"
+ALLOWED_HOSTS = os.getenv("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",")
+CORS_ALLOWED_ORIGINS = os.getenv(
+    "CORS_ALLOWED_ORIGINS", "http://localhost:3000"
+).split(",")
+
+# Uses DATABASE_URL when set (e.g. Postgres in production), otherwise local SQLite.
+DATABASES = {
+    "default": dj_database_url.config(
+        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+        conn_max_age=600,
+    )
+}
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
 INSTALLED_APPS = [
@@ -33,14 +32,27 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'rest_framework',
+    'rest_framework.authtoken',
     'corsheaders',
+    'accounts',
     'dreams',
 ]
 
+REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": [
+        "rest_framework.authentication.TokenAuthentication",
+    ],
+    "DEFAULT_PERMISSION_CLASSES": [
+        "rest_framework.permissions.IsAuthenticated",
+    ],
+    "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE": 20,
+}
+
 MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
-    'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -68,15 +80,6 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'dreamopedia.wsgi.application'
-
-
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / "db.sqlite3",
-    }
-}
 
 
 
