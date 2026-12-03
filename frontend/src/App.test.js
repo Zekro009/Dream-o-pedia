@@ -6,7 +6,7 @@ beforeEach(() => {
     Promise.resolve({
       ok: true,
       status: 200,
-      json: () => Promise.resolve({ count: 0, next: null, previous: null, results: [], emotions: [], sleep_types: [], visibility: [], popular_tags: [] }),
+      json: () => Promise.resolve({ count: 0, next: null, previous: null, results: [], emotions: [], sleep_types: [], visibility: [], popular_tags: [], themes: [] }),
     })
   );
 });

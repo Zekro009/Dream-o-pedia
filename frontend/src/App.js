@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { onSlowRequests } from "./api";
 import { BrowserRouter as Router, Link, Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import "./App.css";
 import { AuthProvider, useAuth } from "./auth";
@@ -50,6 +51,18 @@ function Header() {
   );
 }
 
+function WakingUpNotice() {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => onSlowRequests(setSlow), []);
+  if (!slow) return null;
+  return (
+    <div className="waking-up" role="status">
+      <span className="waking-moon" aria-hidden="true">☾</span>
+      The dream server is waking up. This can take up to a minute after a quiet spell…
+    </div>
+  );
+}
+
 function RequireAuth({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
@@ -73,6 +86,7 @@ function App() {
     <AuthProvider>
       <Router>
         <Header />
+        <WakingUpNotice />
         <main className="container">
           <Routes>
             <Route path="/" element={<DreamFeed />} />

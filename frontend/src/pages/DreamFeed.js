@@ -96,7 +96,7 @@ export default function DreamFeed({ mine = false }) {
           <option value="">Any theme</option>
           {Object.entries(GROUP_LABELS).map(([group, label]) => (
             <optgroup key={group} label={label}>
-              {options?.themes.filter((t) => t.group === group).map((t) => (
+              {options?.themes?.filter((t) => t.group === group).map((t) => (
                 <option key={t.slug} value={t.slug}>{t.name}{t.count ? ` (${t.count})` : ""}</option>
               ))}
             </optgroup>
@@ -121,7 +121,7 @@ export default function DreamFeed({ mine = false }) {
         <p className="active-filters">
           {filters.tag && <span className="tag">#{filters.tag}</span>}
           {filters.theme && options && (
-            <span className="theme-chip">{options.themes.find((t) => t.slug === filters.theme)?.name || filters.theme}</span>
+            <span className="theme-chip">{(options.themes || []).find((t) => t.slug === filters.theme)?.name || filters.theme}</span>
           )}
           <button
             className="link-button"
@@ -135,7 +135,7 @@ export default function DreamFeed({ mine = false }) {
         </p>
       )}
 
-      {!mine && !hasFilters && options?.themes.some((t) => t.count > 0) && (
+      {!mine && !hasFilters && options?.themes?.some((t) => t.count > 0) && (
         <div className="tags popular-tags">
           <span className="muted">Common themes:</span>
           {[...options.themes].filter((t) => t.count > 0).sort((a, b) => b.count - a.count).slice(0, 8).map((t) => (
