@@ -67,7 +67,7 @@ export default function DreamDetail() {
   if (!dream) return <p className="muted center">Loading…</p>;
 
   const sleepWindow = [dream.bedtime, dream.wake_time].every(Boolean)
-    ? `${dream.bedtime.slice(0, 5)} → ${dream.wake_time.slice(0, 5)}`
+    ? `${dream.bedtime.slice(0, 5)} to ${dream.wake_time.slice(0, 5)}`
     : null;
 
   return (
