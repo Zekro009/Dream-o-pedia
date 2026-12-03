@@ -17,6 +17,7 @@ class DreamSerializer(serializers.ModelSerializer):
         child=serializers.CharField(max_length=50), required=False, write_only=True
     )
     tag_names = serializers.SerializerMethodField()
+    comment_count = serializers.IntegerField(read_only=True, default=0)
 
     class Meta:
         model = Dream
@@ -25,7 +26,7 @@ class DreamSerializer(serializers.ModelSerializer):
             "dream_date", "sleep_type", "bedtime", "wake_time", "sleep_quality",
             "is_lucid", "is_nightmare", "is_recurring", "vividness",
             "emotions", "tags", "tag_names",
-            "visibility", "research_consent",
+            "visibility", "research_consent", "comment_count",
             "created_at", "updated_at",
         ]
         read_only_fields = ["created_at", "updated_at"]

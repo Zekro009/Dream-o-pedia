@@ -46,6 +46,9 @@ export function DreamCard({ dream }) {
           ))}
         </div>
       )}
+      <Link to={`/dreams/${dream.id}`} className="muted small comments-link">
+        💬 {dream.comment_count || 0} comment{dream.comment_count === 1 ? "" : "s"}
+      </Link>
     </article>
   );
 }

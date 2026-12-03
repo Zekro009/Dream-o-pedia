@@ -63,13 +63,29 @@ cd frontend && npm test
 | `POST /api/dreams/` | signed in | Publish a dream |
 | `GET/PATCH/DELETE /api/dreams/<id>/` | read: anyone; edit: owner | Private dreams are visible only to their owner |
 | `GET /api/dream-options/` | anyone | Emotion list, choices, popular tags |
+| `GET /api/forum/categories/` | anyone | Discussion categories with thread counts |
+| `GET/POST /api/forum/threads/` | read: anyone; post: signed in | Threads. List filters: `category`, `sort=hot\|new\|top`, `q` |
+| `GET/PATCH/DELETE /api/forum/threads/<id>/` | read: anyone; edit: author | Delete is a soft delete (`[deleted]`) |
+| `POST /api/forum/threads/<id>/vote/` | signed in | `{"value": 1, -1 or 0}` |
+| `GET /api/comments/?thread=<id>` or `?dream=<id>` | anyone | All comments in a discussion, flat with `parent` ids; `sort=top\|new` |
+| `POST /api/comments/` | signed in | `{thread or dream, parent?, body, is_anonymous?}` |
+| `PATCH/DELETE /api/comments/<id>/`, `POST .../vote/` | author / signed in | Edit, soft delete, vote |
+| `POST /api/reports/` | signed in | Report a thread, comment or dream to moderators |
 
 Send the token as `Authorization: Token <token>`.
+
+## Moderation
+
+Log in at `/admin` with a superuser account. Under **Forum** you can review open
+**Reports**, and use the *Remove* / *Restore* actions on threads and comments
+(removed content shows as `[removed]`). Tick *Is locked* on a thread to stop new
+comments. Add, rename or reorder discussion categories under **Categories**.
 
 ## Roadmap
 
 1. ✅ Accounts, structured dream posts, privacy and research consent
-2. Comments and discussion forum threads, moderation and reporting
+2. ✅ Reddit-style discussions: categories, threads, nested comments (also on dreams),
+   voting with hot/new/top sorting, reporting, rate limits, moderation in /admin
 3. Automatic categorisation (themes, emotions, Hall–Van de Castle style coding)
 4. Statistics dashboard and anonymised research export
 5. Separate teen section with parental consent (not yet built)
