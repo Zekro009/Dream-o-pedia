@@ -32,7 +32,7 @@ export default function Login() {
       {location.state?.from && <p className="muted">Log in to continue.</p>}
       <FormError error={error} />
       <label>
-        Username or email
+        Pen name or email
         <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
       </label>
       <label>

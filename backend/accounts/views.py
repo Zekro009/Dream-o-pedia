@@ -5,6 +5,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from .pseudonyms import random_pseudonym
 from .serializers import MeSerializer, SignupSerializer
 
 
@@ -54,3 +55,16 @@ class MeView(generics.RetrieveUpdateAPIView):
 
     def get_object(self):
         return self.request.user
+
+
+class SuggestUsernameView(APIView):
+    """Suggest a random, unused pseudonym for sign-up."""
+
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        for _ in range(20):
+            name = random_pseudonym()
+            if not User.objects.filter(username__iexact=name).exists():
+                return Response({"username": name})
+        return Response({"username": ""})

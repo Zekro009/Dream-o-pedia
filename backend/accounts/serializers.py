@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
 from django.db import transaction
@@ -16,6 +18,11 @@ class SignupSerializer(serializers.Serializer):
     accept_terms = serializers.BooleanField()
 
     def validate_username(self, value):
+        value = value.strip()
+        if not re.fullmatch(r"[A-Za-z0-9_.-]{3,30}", value):
+            raise serializers.ValidationError(
+                "Use 3–30 letters, numbers, dots, dashes or underscores (no spaces)."
+            )
         if User.objects.filter(username__iexact=value).exists():
             raise serializers.ValidationError("This username is taken.")
         return value

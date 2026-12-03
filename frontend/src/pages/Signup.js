@@ -1,5 +1,6 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { api } from "../api";
 import { useAuth } from "../auth";
 import { FieldError, FormError } from "../components";
 
@@ -27,6 +28,14 @@ export default function Signup() {
   const [errors, setErrors] = useState({});
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  const suggestName = useCallback(() => {
+    api("/auth/suggest-username/")
+      .then(({ username }) => username && setForm((f) => ({ ...f, username })))
+      .catch(() => {});
+  }, []);
+
+  useEffect(suggestName, [suggestName]);
 
   const set = (field) => (e) =>
     setForm((f) => ({ ...f, [field]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
@@ -56,13 +65,21 @@ export default function Signup() {
       </p>
       <FormError error={error} />
 
-      <label>
-        Username
-        <input value={form.username} onChange={set("username")} autoComplete="username" required />
-      </label>
+      <label htmlFor="username">Pen name</label>
+      <div className="input-with-button">
+        <input id="username" value={form.username} onChange={set("username")} autoComplete="username"
+          required minLength={3} maxLength={30} />
+        <button type="button" className="button button-ghost" onClick={suggestName} title="Suggest another pen name">
+          🎲 New
+        </button>
+      </div>
+      <p className="hint">
+        This is the only name others will ever see. Don't use your real name. You can also post
+        any dream anonymously.
+      </p>
       <FieldError errors={errors} name="username" />
       <label>
-        Email
+        Email <span className="muted small">(private, never shown)</span>
         <input type="email" value={form.email} onChange={set("email")} autoComplete="email" required />
       </label>
       <FieldError errors={errors} name="email" />

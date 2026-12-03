@@ -14,14 +14,17 @@ export default function About() {
       <h2>How it works</h2>
       <ul>
         <li>Anyone can read and explore dreams. No account needed.</li>
-        <li>Members (18+) can publish dreams with details like when they slept, how vivid the dream was and what they felt.</li>
+        <li>Members (18+) post under a pen name, never their real name, and can publish dreams with details like when they slept, how vivid the dream was and what they felt.</li>
         <li>Each dream can be public, anonymous or private.</li>
         <li>You choose, per dream, whether it can be included in an anonymised research dataset.</li>
       </ul>
 
       <h2>Your privacy</h2>
       <p>
-        Your exact date of birth, email and username are never shared in research data. Research
+        You don't need an account to read, so readers are completely anonymous. Members
+        post under a pen name, and there are no public profiles or follower lists: nobody
+        can click your name to browse everything you've posted. Your email and date of birth
+        are never shown to anyone, and your pen name is never included in research data. Research
         exports only include dreams you've opted in, with coarse details like an age range.
         You can edit or delete your dreams at any time.
       </p>

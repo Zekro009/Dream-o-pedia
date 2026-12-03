@@ -62,6 +62,21 @@ class SignupTests(APITestCase):
         self.assertIn("email", r.data)
 
 
+    def test_username_cannot_be_an_email_or_contain_spaces(self):
+        for bad in ["luna@example.com", "Luna Sharma", "ab"]:
+            r = self.client.post(
+                "/api/auth/signup/",
+                {**SIGNUP, "username": bad, "date_of_birth": years_ago(30)},
+            )
+            self.assertEqual(r.status_code, 400, bad)
+            self.assertIn("username", r.data)
+
+    def test_suggest_username(self):
+        r = self.client.get("/api/auth/suggest-username/")
+        self.assertEqual(r.status_code, 200)
+        self.assertRegex(r.data["username"], r"^[A-Za-z]+\d{3}$")
+
+
 class LoginTests(APITestCase):
     def setUp(self):
         self.client.post("/api/auth/signup/", {**SIGNUP, "date_of_birth": years_ago(30)})

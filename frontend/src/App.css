@@ -162,3 +162,8 @@ textarea { resize: vertical; }
   .card { padding: 18px; }
   .hero h1 { font-size: 1.8rem; }
 }
+
+.input-with-button { display: flex; gap: 8px; align-items: center; }
+.input-with-button input { flex: 1; }
+.input-with-button .button { margin-top: 4px; white-space: nowrap; }
+.hint { color: var(--muted); font-size: 0.85rem; margin: 6px 0 0; }
