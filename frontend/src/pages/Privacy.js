@@ -66,8 +66,8 @@ export default function Privacy() {
       <h2>5. Dream research</h2>
       <p>
         {site.siteName} hopes to contribute to the scientific understanding of dreams. When you
-        post a dream, you can tick a box to allow it to be used for research. This is optional
-        and off by default, and you can change it later for any dream.
+        publish a dream, we ask whether it may be used for research, and you choose yes or no.
+        Your answer doesn't affect anything else, and you can change it later by editing the dream.
       </p>
       <p>For dreams you allow:</p>
       <ul>

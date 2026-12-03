@@ -7,10 +7,13 @@ import Account from "./pages/Account";
 import DreamDetail from "./pages/DreamDetail";
 import DreamFeed from "./pages/DreamFeed";
 import DreamForm from "./pages/DreamForm";
+import Forum from "./pages/Forum";
 import Login from "./pages/Login";
+import NewThread from "./pages/NewThread";
 import Privacy from "./pages/Privacy";
 import Signup from "./pages/Signup";
 import Terms from "./pages/Terms";
+import ThreadPage from "./pages/ThreadPage";
 
 function Header() {
   const { user, logout } = useAuth();
@@ -22,7 +25,8 @@ function Header() {
         <span className="brand-moon" aria-hidden="true">☾</span> Dream-o-pedia
       </Link>
       <nav className="site-nav">
-        <NavLink to="/" end>Explore</NavLink>
+        <NavLink to="/" end>Dreams</NavLink>
+        <NavLink to="/forum">Discussions</NavLink>
         <NavLink to="/publish">Publish a dream</NavLink>
         {user && <NavLink to="/my-dreams">My dreams</NavLink>}
         <NavLink to="/about">About</NavLink>
@@ -74,6 +78,9 @@ function App() {
             <Route path="/dreams/:id" element={<DreamDetail />} />
             <Route path="/dreams/:id/edit" element={<RequireAuth><DreamForm /></RequireAuth>} />
             <Route path="/publish" element={<RequireAuth><DreamForm /></RequireAuth>} />
+            <Route path="/forum" element={<Forum />} />
+            <Route path="/forum/new" element={<RequireAuth><NewThread /></RequireAuth>} />
+            <Route path="/forum/t/:id" element={<ThreadPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/about" element={<About />} />

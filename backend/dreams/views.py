@@ -37,6 +37,13 @@ class DreamViewSet(viewsets.ModelViewSet):
         qs = (
             Dream.objects.filter(visible, audience=Dream.Audience.ADULT)
             .select_related("user")
+            .annotate(
+                comment_count=Count(
+                    "comments",
+                    filter=Q(comments__is_removed=False, comments__is_deleted=False),
+                    distinct=True,
+                )
+            )
             .prefetch_related("emotions", "tags")
         )
 
@@ -54,7 +61,7 @@ class DreamViewSet(viewsets.ModelViewSet):
             qs = qs.filter(**{f"is_{dream_type}": True})
         if sleep_type := params.get("sleep_type"):
             qs = qs.filter(sleep_type=sleep_type)
-        return qs.distinct()
+        return qs.distinct().order_by("-created_at")
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user, audience=Dream.Audience.ADULT)

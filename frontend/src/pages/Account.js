@@ -97,7 +97,7 @@ export default function Account() {
       <div className="card">
         <h2>Your dreams</h2>
         <p className="muted">
-          Edit or delete any dream, or change whether it's shared for research, from its page.
+          Edit or delete any of your dreams from its page.
         </p>
         <button className="button button-ghost" onClick={() => navigate("/my-dreams")}>Go to my dreams</button>
       </div>

@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'accounts',
     'dreams',
+    'forum',
 ]
 
 REST_FRAMEWORK = {
@@ -47,6 +48,12 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "DEFAULT_THROTTLE_RATES": {
+        "threads": "10/hour",
+        "comments": "60/hour",
+        "votes": "600/hour",
+        "reports": "30/hour",
+    },
 }
 
 MIDDLEWARE = [

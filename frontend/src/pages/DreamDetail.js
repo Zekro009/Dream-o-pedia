@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
+import { useAuth } from "../auth";
 import { Author, DreamBadges, formatDate } from "../components";
+import { CommentSection, ReportButton } from "../discussion";
 
 function Rating({ label, value }) {
   if (!value) return null;
@@ -18,6 +20,7 @@ function Rating({ label, value }) {
 export default function DreamDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [dream, setDream] = useState(null);
   const [emotionLabels, setEmotionLabels] = useState({});
   const [error, setError] = useState(null);
@@ -108,7 +111,11 @@ export default function DreamDetail() {
         </div>
       )}
 
-      <p className="discussion-soon muted">💬 Comments and discussion are coming soon.</p>
+      {user && !dream.is_owner && (
+        <div className="comment-actions"><ReportButton target={{ dream: dream.id }} /></div>
+      )}
+
+      {dream.visibility !== "private" && <CommentSection target={{ dream: dream.id }} />}
     </article>
   );
 }
