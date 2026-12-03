@@ -27,6 +27,17 @@ export function Author({ dream }) {
   return dream.author ? <span>@{dream.author}</span> : <span className="muted">Anonymous dreamer</span>;
 }
 
+const GROUP_ICONS = { theme: "✦", setting: "⌂", character: "☺" };
+
+export function ThemeChip({ theme, children, className = "" }) {
+  return (
+    <Link to={`/?theme=${theme.slug}`} className={`theme-chip theme-${theme.group} ${className}`}
+      title={theme.matches ? `Detected from: ${theme.matches.join(", ")}` : undefined}>
+      <span aria-hidden="true">{GROUP_ICONS[theme.group]}</span> {theme.name}{children}
+    </Link>
+  );
+}
+
 export function DreamCard({ dream }) {
   const excerpt = dream.content.length > 220 ? dream.content.slice(0, 220).trimEnd() + "…" : dream.content;
   return (
@@ -39,6 +50,11 @@ export function DreamCard({ dream }) {
         <Author dream={dream} /> · dreamt {formatDate(dream.dream_date)}
       </p>
       <p className="excerpt">{excerpt}</p>
+      {dream.themes?.filter((t) => !t.rejected).length > 0 && (
+        <div className="tags">
+          {dream.themes.filter((t) => !t.rejected).slice(0, 4).map((t) => <ThemeChip key={t.slug} theme={t} />)}
+        </div>
+      )}
       {dream.tag_names.length > 0 && (
         <div className="tags">
           {dream.tag_names.map((t) => (

@@ -3,7 +3,10 @@ from rest_framework import permissions, viewsets
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 
-from .models import Dream, Emotion, Tag
+from django.db.models import Prefetch
+
+from .classifier import CATEGORIES
+from .models import Dream, DreamTheme, Emotion, Tag, Theme
 from .serializers import DreamSerializer
 
 
@@ -21,6 +24,7 @@ class DreamViewSet(viewsets.ModelViewSet):
       q=<text>         search title and content
       tag=<name>       dreams with this tag
       emotion=<code>   dreams with this emotion
+      theme=<slug>     dreams where this theme was detected
       type=lucid|nightmare|recurring
       sleep_type=night|nap
       mine=true        only my dreams (including private)
@@ -44,7 +48,11 @@ class DreamViewSet(viewsets.ModelViewSet):
                     distinct=True,
                 )
             )
-            .prefetch_related("emotions", "tags")
+            .prefetch_related(
+                "emotions",
+                "tags",
+                Prefetch("dream_themes", queryset=DreamTheme.objects.select_related("theme").order_by("theme__group", "theme__name")),
+            )
         )
 
         params = self.request.query_params
@@ -54,6 +62,8 @@ class DreamViewSet(viewsets.ModelViewSet):
             qs = qs.filter(Q(title__icontains=q) | Q(content__icontains=q))
         if tag := params.get("tag"):
             qs = qs.filter(tags__name=tag)
+        if theme := params.get("theme"):
+            qs = qs.filter(dream_themes__theme__slug=theme, dream_themes__rejected=False)
         if emotion := params.get("emotion"):
             qs = qs.filter(emotions__code=emotion)
         dream_type = params.get("type")
@@ -82,5 +92,22 @@ def dream_options(request):
             "sleep_types": [{"code": c, "label": l} for c, l in Dream.SleepType.choices],
             "visibility": [{"code": c, "label": l} for c, l in Dream.Visibility.choices],
             "popular_tags": [t.name for t in popular_tags],
+            "themes": theme_counts(),
         }
     )
+
+
+def theme_counts():
+    """All themes, grouped, with how many public/anonymous dreams have each."""
+    counts = dict(
+        Theme.objects.filter(
+            dreamtheme__rejected=False,
+            dreamtheme__dream__visibility__in=["public", "anonymous"],
+        )
+        .annotate(n=Count("dreamtheme"))
+        .values_list("slug", "n")
+    )
+    return [
+        {"slug": c.slug, "name": c.name, "group": c.group, "count": counts.get(c.slug, 0)}
+        for c in CATEGORIES
+    ]

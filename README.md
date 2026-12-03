@@ -59,10 +59,10 @@ cd frontend && npm test
 | `POST /api/auth/login/` | anyone | Username or email + password; returns a token |
 | `POST /api/auth/logout/` | signed in | Invalidate token |
 | `GET/PATCH /api/auth/me/` | signed in | Own profile |
-| `GET /api/dreams/` | anyone | Public and anonymous dreams. Filters: `q`, `tag`, `emotion`, `type=lucid\|nightmare\|recurring`, `sleep_type`, `mine=true` |
+| `GET /api/dreams/` | anyone | Public and anonymous dreams. Filters: `q`, `tag`, `emotion`, `theme`, `type=lucid\|nightmare\|recurring`, `sleep_type`, `mine=true` |
 | `POST /api/dreams/` | signed in | Publish a dream |
 | `GET/PATCH/DELETE /api/dreams/<id>/` | read: anyone; edit: owner | Private dreams are visible only to their owner |
-| `GET /api/dream-options/` | anyone | Emotion list, choices, popular tags |
+| `GET /api/dream-options/` | anyone | Emotion list, choices, popular tags, themes with counts |
 | `GET /api/forum/categories/` | anyone | Discussion categories with thread counts |
 | `GET/POST /api/forum/threads/` | read: anyone; post: signed in | Threads. List filters: `category`, `sort=hot\|new\|top`, `q` |
 | `GET/PATCH/DELETE /api/forum/threads/<id>/` | read: anyone; edit: author | Delete is a soft delete (`[deleted]`) |
@@ -81,11 +81,26 @@ Log in at `/admin` with a superuser account. Under **Forum** you can review open
 (removed content shows as `[removed]`). Tick *Is locked* on a thread to stop new
 comments. Add, rename or reorder discussion categories under **Categories**.
 
+## Automatic categorisation
+
+`backend/dreams/classifier.py` detects themes (falling, being chased, teeth…),
+settings (home, water, travel…) and characters (family, animals, strangers…) from
+a dream's title and text using word patterns. It runs whenever a dream is posted or
+its text is edited; the author can remove a wrongly detected theme on the dream's
+page. Each detection stores the words that triggered it.
+
+After changing the classifier, re-categorise existing dreams with:
+
+```bash
+python manage.py categorise_dreams
+```
+
 ## Roadmap
 
 1. ✅ Accounts, structured dream posts, privacy and research consent
 2. ✅ Reddit-style discussions: categories, threads, nested comments (also on dreams),
    voting with hot/new/top sorting, reporting, rate limits, moderation in /admin
-3. Automatic categorisation (themes, emotions, Hall–Van de Castle style coding)
+3. ✅ Automatic categorisation: 36 themes, settings and characters detected from each
+   dream's text (see below)
 4. Statistics dashboard and anonymised research export
 5. Separate teen section with parental consent (not yet built)

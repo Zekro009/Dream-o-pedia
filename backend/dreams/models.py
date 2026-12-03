@@ -44,6 +44,21 @@ class Tag(models.Model):
         return self.name
 
 
+class Theme(models.Model):
+    """An automatically detected category: a typical theme, a setting or a character."""
+
+    GROUPS = [("theme", "Theme"), ("setting", "Setting"), ("character", "Character")]
+    slug = models.SlugField(max_length=40, unique=True)
+    name = models.CharField(max_length=80)
+    group = models.CharField(max_length=20, choices=GROUPS)
+
+    class Meta:
+        ordering = ["group", "name"]
+
+    def __str__(self):
+        return self.name
+
+
 def rating_field(help_text):
     return models.PositiveSmallIntegerField(
         null=True,
@@ -100,6 +115,8 @@ class Dream(models.Model):
     )
     audience = models.CharField(max_length=10, choices=Audience.choices, default=Audience.ADULT)
 
+    themes = models.ManyToManyField(Theme, through="DreamTheme", blank=True, related_name="dreams")
+
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -109,3 +126,15 @@ class Dream(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class DreamTheme(models.Model):
+    """A theme detected in a dream. The author can reject a wrong one."""
+
+    dream = models.ForeignKey(Dream, on_delete=models.CASCADE, related_name="dream_themes")
+    theme = models.ForeignKey(Theme, on_delete=models.CASCADE)
+    matches = models.JSONField(default=list, help_text="Words that triggered this theme")
+    rejected = models.BooleanField(default=False, help_text="The author said this theme is wrong")
+
+    class Meta:
+        unique_together = [("dream", "theme")]
