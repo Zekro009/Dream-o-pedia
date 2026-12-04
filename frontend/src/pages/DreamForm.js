@@ -264,7 +264,7 @@ export default function DreamForm() {
               <button type="button" className="button" onClick={() => save(true)}>Yes, it can be used</button>
             </div>
             <button type="button" className="link-button small modal-close" onClick={() => setAskConsent(false)}>
-              ← Back to editing
+              Back to editing
             </button>
           </div>
         </div>

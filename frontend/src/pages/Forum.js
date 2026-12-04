@@ -4,7 +4,7 @@ import { api } from "../api";
 import { timeAgo, VoteButtons } from "../discussion";
 import { usePageTitle } from "../seo";
 
-const SORTS = [["hot", "🔥 Hot"], ["new", "✨ New"], ["top", "⬆ Top"]];
+const SORTS = [["hot", "Hot"], ["new", "New"], ["top", "Top"]];
 
 export function useCategories() {
   const [categories, setCategories] = useState([]);
@@ -27,7 +27,7 @@ function ThreadRow({ thread }) {
         <h2><Link to={`/forum/t/${thread.id}`}>{thread.title}</Link></h2>
         {thread.body && <p className="thread-excerpt">{thread.body.length > 200 ? thread.body.slice(0, 200).trimEnd() + "…" : thread.body}</p>}
         <Link to={`/forum/t/${thread.id}`} className="muted small comments-link">
-          💬 {thread.comment_count} comment{thread.comment_count === 1 ? "" : "s"}
+          {thread.comment_count ? `${thread.comment_count} comment${thread.comment_count === 1 ? "" : "s"}` : "No replies yet"}
         </Link>
       </div>
     </article>
@@ -70,7 +70,7 @@ export default function Forum() {
           <h1>{current ? current.name : "Discussions"}</h1>
           <p className="muted">{current ? current.description : "Talk about dreams, sleep and everything in between."}</p>
         </div>
-        <Link to={`/forum/new${category ? `?category=${category}` : ""}`} className="button">+ New thread</Link>
+        <Link to={`/forum/new${category ? `?category=${category}` : ""}`} className="button">Start a thread</Link>
       </section>
 
       <nav className="category-pills" aria-label="Categories">
@@ -90,7 +90,7 @@ export default function Forum() {
           ))}
         </div>
         <form onSubmit={(e) => { e.preventDefault(); update({ q: searchText.trim() }); }}>
-          <input type="search" placeholder="Search discussions…" value={searchText}
+          <input type="search" placeholder="Search discussions" value={searchText}
             onChange={(e) => setSearchText(e.target.value)} aria-label="Search discussions" />
         </form>
       </div>
@@ -108,9 +108,9 @@ export default function Forum() {
       </div>
       {data && (data.next || data.previous) && (
         <nav className="pagination">
-          <button className="button button-ghost" disabled={!data.previous} onClick={() => update({ page: page - 1 })}>← Previous</button>
+          <button className="button button-ghost" disabled={!data.previous} onClick={() => update({ page: page - 1 })}>Newer</button>
           <span className="muted">Page {page}</span>
-          <button className="button button-ghost" disabled={!data.next} onClick={() => update({ page: page + 1 })}>Next →</button>
+          <button className="button button-ghost" disabled={!data.next} onClick={() => update({ page: page + 1 })}>Older</button>
         </nav>
       )}
     </div>

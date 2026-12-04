@@ -27,44 +27,51 @@ export function Author({ dream }) {
   return dream.author ? <span>@{dream.author}</span> : <span className="muted">Anonymous dreamer</span>;
 }
 
-const GROUP_ICONS = { theme: "✦", setting: "⌂", character: "☺" };
-
 export function ThemeChip({ theme, children, className = "" }) {
   return (
     <Link to={`/?theme=${theme.slug}`} className={`theme-chip theme-${theme.group} ${className}`}
       title={theme.matches ? `Detected from: ${theme.matches.join(", ")}` : undefined}>
-      <span aria-hidden="true">{GROUP_ICONS[theme.group]}</span> {theme.name}{children}
+      {theme.name}{children}
     </Link>
   );
 }
 
+function dateParts(iso) {
+  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
+  const date = new Date(y, m - 1, d);
+  return {
+    day: d,
+    month: date.toLocaleDateString(undefined, { month: "short" }),
+    year: y,
+  };
+}
+
+/** A dream in a list, styled like a journal entry: date on the side, dream text in the serif. */
 export function DreamCard({ dream }) {
-  const excerpt = dream.content.length > 220 ? dream.content.slice(0, 220).trimEnd() + "…" : dream.content;
+  const excerpt = dream.content.length > 260 ? dream.content.slice(0, 260).replace(/\s\S*$/, "") + "…" : dream.content;
+  const { day, month, year } = dateParts(dream.dream_date);
+  const themes = (dream.themes || []).filter((t) => !t.rejected).slice(0, 3);
+  const thisYear = new Date().getFullYear();
   return (
-    <article className="card dream-card">
-      <DreamBadges dream={dream} />
-      <h2>
-        <Link to={`/dreams/${dream.id}`}>{dream.title}</Link>
-      </h2>
-      <p className="meta">
-        <Author dream={dream} /> · dreamt {formatDate(dream.dream_date)}
-      </p>
-      <p className="excerpt">{excerpt}</p>
-      {dream.themes?.filter((t) => !t.rejected).length > 0 && (
-        <div className="tags">
-          {dream.themes.filter((t) => !t.rejected).slice(0, 4).map((t) => <ThemeChip key={t.slug} theme={t} />)}
+    <article className="entry">
+      <time className="entry-date" dateTime={dream.dream_date}>
+        <span className="entry-day">{day}</span>
+        <span className="entry-month">{month}{year !== thisYear ? ` ${year}` : ""}</span>
+      </time>
+      <div className="entry-body">
+        <DreamBadges dream={dream} />
+        <h2 className="entry-title">
+          <Link to={`/dreams/${dream.id}`}>{dream.title}</Link>
+        </h2>
+        <p className="entry-text">{excerpt}</p>
+        <div className="entry-foot">
+          <Author dream={dream} />
+          {themes.map((t) => <ThemeChip key={t.slug} theme={t} />)}
+          <Link to={`/dreams/${dream.id}`} className="entry-comments">
+            {dream.comment_count ? `${dream.comment_count} comment${dream.comment_count === 1 ? "" : "s"}` : "Reply"}
+          </Link>
         </div>
-      )}
-      {dream.tag_names.length > 0 && (
-        <div className="tags">
-          {dream.tag_names.map((t) => (
-            <Link key={t} to={`/?tag=${encodeURIComponent(t)}`} className="tag">#{t}</Link>
-          ))}
-        </div>
-      )}
-      <Link to={`/dreams/${dream.id}`} className="muted small comments-link">
-        💬 {dream.comment_count || 0} comment{dream.comment_count === 1 ? "" : "s"}
-      </Link>
+      </div>
     </article>
   );
 }

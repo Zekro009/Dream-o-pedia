@@ -13,7 +13,7 @@ beforeEach(() => {
 
 test('renders the explore page with navigation', async () => {
   render(<App />);
-  expect(screen.getByText(/wander into the world of dreams/i)).toBeInTheDocument();
-  expect(screen.getByRole('link', { name: /publish a dream/i })).toBeInTheDocument();
-  expect(await screen.findByText(/be the first to share one/i)).toBeInTheDocument();
+  expect(await screen.findByText(/last night, someone dreamt/i)).toBeInTheDocument();
+  expect(screen.getAllByRole('link', { name: /share a dream/i }).length).toBeGreaterThan(0);
+  expect(await screen.findByText(/yours could be the first/i)).toBeInTheDocument();
 });
