@@ -155,6 +155,7 @@ export default function DreamForm() {
         <label>
           What happened?
           <textarea value={form.content} onChange={set("content")} rows={9} required
+            spellCheck autoCapitalize="sentences" autoCorrect="on"
             placeholder="Describe the dream, or tap Speak your dream and tell it out loud: places, people, what you did, how it felt." />
         </label>
         <DreamTextTools

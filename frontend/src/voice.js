@@ -123,6 +123,7 @@ function TidyCompare({ original, tidied, onUse, onKeep }) {
         <p className="muted small">
           Capitals, spacing, repeated words and filler sounds fixed, right here on your device. Check it reads the way you meant.
         </p>
+        <GrammarTip />
         <div className="tidy-columns">
           <section>
             <h3>Yours</h3>
@@ -166,7 +167,7 @@ export function DreamTextTools({ value, onChange }) {
     setTidyError(null);
     try {
       const tidied = await tidyText(value);
-      if (tidied.trim() === value.trim()) setTidyError("Looks tidy already: nothing to fix.");
+      if (tidied.trim() === value.trim()) setTidyError("Looks tidy already: nothing to fix. For grammar, see the tip below.");
       else setCompare({ original: value, tidied });
     } catch {
       setTidyError("Couldn't tidy the text. Your dream is unchanged.");
@@ -222,7 +223,12 @@ export function DreamTextTools({ value, onChange }) {
           never receives the recording.
         </p>
       )}
-      {(dictation.error || tidyError) && <p className="field-error">{dictation.error || tidyError}</p>}
+      {(dictation.error || tidyError) && (
+        <p className={!dictation.error && tidyError.startsWith("Looks tidy") ? "hint" : "field-error"}>
+          {dictation.error || tidyError}
+        </p>
+      )}
+      {!dictation.error && tidyError?.startsWith("Looks tidy") && <GrammarTip />}
       {compare && (
         <TidyCompare
           original={compare.original}
@@ -236,6 +242,16 @@ export function DreamTextTools({ value, onChange }) {
         />
       )}
     </div>
+  );
+}
+
+/** Points writers to the grammar check their own keyboard or browser already has. */
+function GrammarTip() {
+  return (
+    <p className="hint">
+      For grammar suggestions, turn on your keyboard's grammar and spell check: in Gboard, Settings, then
+      Text correction; on iPhone, Settings, General, Keyboard. Mistakes get underlined as you type, on your phone.
+    </p>
   );
 }
 

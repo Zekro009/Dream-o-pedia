@@ -498,3 +498,10 @@ textarea { resize: vertical; }
   .tidy-text { max-height: 30vh; }
   .modal-actions .button { flex: 1; }
 }
+
+/* ---------- Translate ---------- */
+.translate-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0 14px; }
+.translate-note { color: var(--haze); font-size: 0.85rem; }
+.lang-select.small { padding: 4px 8px; font-size: 0.8rem; }
+.translate-tip { flex-basis: 100%; margin: 4px 0 0; }
+.comment-body + .translate-bar { margin: 2px 0 4px; }
