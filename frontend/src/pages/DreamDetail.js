@@ -5,6 +5,7 @@ import { useAuth } from "../auth";
 import { Author, DreamBadges, formatDate, ThemeChip } from "../components";
 import { CommentSection, ReportButton } from "../discussion";
 import { usePageTitle } from "../seo";
+import { Translatable } from "../translate";
 
 function Rating({ label, value }) {
   if (!value) return null;
@@ -79,9 +80,7 @@ export default function DreamDetail() {
         {dream.sleep_type === "nap" ? " during a nap" : ""}
       </p>
 
-      <div className="dream-content">
-        {dream.content.split(/\n+/).map((para, i) => <p key={i}>{para}</p>)}
-      </div>
+      <Translatable text={dream.content} className="dream-content" paragraphs main />
 
       <div className="stats">
         <Rating label="Vividness" value={dream.vividness} />

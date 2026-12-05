@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { useAuth } from "./auth";
+import { Translatable } from "./translate";
 
 export function timeAgo(iso) {
   const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -199,7 +200,9 @@ function CommentNode({ comment, childrenOf, target, locked, onAdded, onUpdated, 
             <CommentForm commentId={comment.id} initial={comment.body} submitLabel="Save" autoFocus
               onCancel={() => setEditing(false)} onPosted={(c) => { onUpdated(c); setEditing(false); }} />
           ) : (
-            <div className={`comment-body ${hidden ? "muted" : ""}`}>{comment.body}</div>
+            hidden
+              ? <div className="comment-body muted">{comment.body}</div>
+              : <Translatable text={comment.body} className="comment-body" />
           )}
           {!hidden && !editing && (
             <div className="comment-actions">

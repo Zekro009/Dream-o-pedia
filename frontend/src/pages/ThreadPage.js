@@ -4,6 +4,7 @@ import { api } from "../api";
 import { useAuth } from "../auth";
 import { AuthorLine, CommentSection, ReportButton, VoteButtons } from "../discussion";
 import { usePageTitle } from "../seo";
+import { Translatable } from "../translate";
 
 export default function ThreadPage() {
   const { id } = useParams();
@@ -70,7 +71,9 @@ export default function ThreadPage() {
             ) : (
               <>
                 <h1>{thread.title}</h1>
-                {thread.body && <div className={`thread-body ${hidden ? "muted" : ""}`}>{thread.body}</div>}
+                {thread.body && (hidden
+                  ? <div className="thread-body muted">{thread.body}</div>
+                  : <Translatable text={thread.body} className="thread-body" main />)}
               </>
             )}
             {!editing && !hidden && (
