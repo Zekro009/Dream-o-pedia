@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { api } from "../api";
 import { FieldError, FormError } from "../components";
 import { usePageTitle } from "../seo";
+import { DreamTextTools } from "../voice";
 
 function today() {
   const d = new Date();
@@ -154,8 +155,13 @@ export default function DreamForm() {
         <label>
           What happened?
           <textarea value={form.content} onChange={set("content")} rows={9} required
-            placeholder="Describe the dream: places, people, what you did, how it felt…" />
+            placeholder="Describe the dream, or tap Speak your dream and tell it out loud: places, people, what you did, how it felt." />
         </label>
+        <DreamTextTools
+          value={form.content}
+          onChange={(text) => setForm((f) => ({ ...f, content: text }))}
+          tidyAvailable={Boolean(options?.tidy_available)}
+        />
         <FieldError errors={errors} name="content" />
       </fieldset>
 

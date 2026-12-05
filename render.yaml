@@ -39,6 +39,8 @@ services:
         sync: false
       - key: EMAIL_FROM
         sync: false   # the verified sender address
+      - key: ANTHROPIC_API_KEY
+        sync: false   # optional: turns on "Tidy up text" (Claude API key)
       - key: DJANGO_ADMIN_USERNAME
         sync: false
       - key: DJANGO_ADMIN_EMAIL
