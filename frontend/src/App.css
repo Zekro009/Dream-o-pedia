@@ -476,3 +476,25 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- Speak / tidy tools ---------- */
+.text-tools { margin-top: 10px; }
+.text-tools-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.mic-button { gap: 8px; }
+.mic-button.listening { background: var(--nightmare); border-color: var(--nightmare); color: #2a0d16; }
+.mic-dot { width: 9px; height: 9px; border-radius: 50%; background: #2a0d16; animation: pulse 1.2s ease-in-out infinite; }
+.lang-select { width: auto; margin-top: 0; padding: 7px 10px; font-size: 0.875rem; border-radius: 999px; }
+.listening-hint { color: var(--moonlight); }
+.tidy-modal { max-width: 860px; max-height: 90vh; overflow-y: auto; }
+.tidy-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 12px; }
+.tidy-columns h3 { font-family: var(--sans); font-size: 0.9rem; color: var(--haze); font-weight: 600; margin-bottom: 6px; }
+.tidy-text {
+  font-family: var(--serif); font-size: 1.05rem; line-height: 1.6; white-space: pre-line;
+  background: var(--ink); border: 1px solid var(--ink-line); border-radius: var(--radius-s); padding: 12px 14px;
+  max-height: 46vh; overflow-y: auto;
+}
+@media (max-width: 720px) {
+  .tidy-columns { grid-template-columns: 1fr; }
+  .tidy-text { max-height: 30vh; }
+  .modal-actions .button { flex: 1; }
+}
