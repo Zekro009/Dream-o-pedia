@@ -54,7 +54,6 @@ cd frontend && npm test
 | `CSRF_TRUSTED_ORIGINS` | none | HTTPS origin of the API, for the admin login on a custom domain |
 | `FRONTEND_URL` | `http://localhost:3000` | Website address, used in reset emails and the sitemap |
 | `EMAIL_PROVIDER` / `EMAIL_API_KEY` / `EMAIL_FROM` | none | `brevo` or `resend`; without them emails are printed to the log |
-| `ANTHROPIC_API_KEY` | none | Turns on **Tidy up text** (Claude fixes grammar in a dream). `TIDY_MODEL` overrides the model (default `claude-haiku-5-5`) |
 | `DJANGO_ADMIN_USERNAME` / `_EMAIL` / `_PASSWORD` | none | Creates the admin account on deploy (`manage.py ensure_admin`) |
 
 ## Deployment
@@ -77,7 +76,6 @@ all on free plans.
 | `GET /api/dreams/` | anyone | Public and anonymous dreams. Filters: `q`, `tag`, `emotion`, `theme`, `type=lucid\|nightmare\|recurring`, `sleep_type`, `mine=true` |
 | `POST /api/dreams/` | signed in | Publish a dream |
 | `GET/PATCH/DELETE /api/dreams/<id>/` | read: anyone; edit: owner | Private dreams are visible only to their owner |
-| `POST /api/dreams/tidy/` | signed in | `{text}` → `{text}` with grammar fixed by Claude (30/day per member; 503 if no API key) |
 | `GET /api/dream-options/` | anyone | Emotion list, choices, popular tags, themes with counts |
 | `GET /api/forum/categories/` | anyone | Discussion categories with thread counts |
 | `GET/POST /api/forum/threads/` | read: anyone; post: signed in | Threads. List filters: `category`, `sort=hot\|new\|top`, `q` |

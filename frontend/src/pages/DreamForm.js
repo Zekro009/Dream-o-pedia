@@ -160,7 +160,6 @@ export default function DreamForm() {
         <DreamTextTools
           value={form.content}
           onChange={(text) => setForm((f) => ({ ...f, content: text }))}
-          tidyAvailable={Boolean(options?.tidy_available)}
         />
         <FieldError errors={errors} name="content" />
       </fieldset>

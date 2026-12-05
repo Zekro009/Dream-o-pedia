@@ -122,20 +122,6 @@ sender on a domain you've verified there.
 Without these settings, password reset requests answer normally but no email is
 sent (the email is only written to Render's log).
 
-## 6b. "Tidy up text" (optional, uses the Claude API)
-
-Voice typing works with no setup. The **Tidy up text** button, which fixes grammar
-and punctuation in a dream, needs a Claude API key and stays hidden until you add one.
-
-1. Sign in at https://platform.claude.com, add a little prepaid credit (Billing),
-   and set a low monthly spend limit (Limits), e.g. $5.
-2. API keys → Create key, name it `dreamopedia`. Copy it.
-3. Render → dreamopedia-api → Environment → add `ANTHROPIC_API_KEY` with the key → Save.
-   The service restarts and the button appears on the dream form.
-
-Cost: it uses Claude Haiku. A typical dream costs well under ₹0.10 to tidy, and
-each member can tidy at most 30 times a day. Optional `TIDY_MODEL` overrides the model.
-
 ## 7. Custom domain (optional, ~₹550–1,000/year)
 
 1. Buy a domain such as `dreamopedia.in`. Compare the **renewal** price, not just

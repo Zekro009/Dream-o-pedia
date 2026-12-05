@@ -105,7 +105,6 @@ REST_FRAMEWORK = {
         "votes": "600/hour",
         "reports": "30/hour",
         "password_reset": "10/hour",
-        "tidy": "30/day",
     },
 }
 

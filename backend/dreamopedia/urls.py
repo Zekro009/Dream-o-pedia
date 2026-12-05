@@ -3,7 +3,6 @@ from django.http import JsonResponse
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from dreams.tidy import tidy_dream
 from dreams.views import DreamViewSet, dream_options
 from dreamopedia.sitemap import sitemap
 from forum.views import CategoryViewSet, CommentViewSet, ReportViewSet, ThreadViewSet
@@ -26,6 +25,5 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("api/auth/", include("accounts.urls")),
     path("api/dream-options/", dream_options, name="dream-options"),
-    path("api/dreams/tidy/", tidy_dream, name="dream-tidy"),
     path("api/", include(router.urls)),
 ]

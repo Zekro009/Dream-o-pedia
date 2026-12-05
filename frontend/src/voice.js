@@ -1,6 +1,6 @@
 // Speak-your-dream and tidy-up tools for the dream text box.
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { api } from "./api";
+import { tidyText } from "./tidy";
 
 const Recognition =
   typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
@@ -121,7 +121,7 @@ function TidyCompare({ original, tidied, onUse, onKeep }) {
       <div className="modal card tidy-modal" role="dialog" aria-modal="true" aria-labelledby="tidy-title">
         <h2 id="tidy-title">Tidied version</h2>
         <p className="muted small">
-          Grammar and punctuation fixed, filler words removed. Check that nothing important changed.
+          Capitals, spacing, repeated words and filler sounds fixed, right here on your device. Check it reads the way you meant.
         </p>
         <div className="tidy-columns">
           <section>
@@ -143,7 +143,7 @@ function TidyCompare({ original, tidied, onUse, onKeep }) {
 }
 
 /** Tools shown under the dream text box: speak and tidy up. */
-export function DreamTextTools({ value, onChange, tidyAvailable }) {
+export function DreamTextTools({ value, onChange }) {
   const [lang, setLang] = useState(savedLang);
   const dictation = useDictation(value, onChange, lang);
   const [tidying, setTidying] = useState(false);
@@ -165,14 +165,11 @@ export function DreamTextTools({ value, onChange, tidyAvailable }) {
     setTidying(true);
     setTidyError(null);
     try {
-      const res = await api("/dreams/tidy/", { method: "POST", body: { text: value } });
-      setCompare({ original: value, tidied: res.text });
-    } catch (err) {
-      setTidyError(
-        err.status === 429
-          ? "You've reached today's tidy-up limit. Try again tomorrow."
-          : err.data?.text?.[0] || err.message
-      );
+      const tidied = await tidyText(value);
+      if (tidied.trim() === value.trim()) setTidyError("Looks tidy already: nothing to fix.");
+      else setCompare({ original: value, tidied });
+    } catch {
+      setTidyError("Couldn't tidy the text. Your dream is unchanged.");
     } finally {
       setTidying(false);
     }
@@ -197,7 +194,7 @@ export function DreamTextTools({ value, onChange, tidyAvailable }) {
             {LANGUAGES.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
           </select>
         )}
-        {tidyAvailable && (
+        {(
           <button type="button" className="button button-small button-ghost" onClick={tidy}
             disabled={tidying || dictation.listening || value.trim().length < 10}>
             {tidying ? "Tidying…" : "Tidy up text"}

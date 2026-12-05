@@ -8,7 +8,6 @@ from django.db.models import Prefetch
 from .classifier import CATEGORIES
 from .models import Dream, DreamTheme, Emotion, Tag, Theme
 from .serializers import DreamSerializer
-from .tidy import tidy_available
 
 
 class IsOwnerOrReadOnly(permissions.BasePermission):
@@ -94,7 +93,6 @@ def dream_options(request):
             "visibility": [{"code": c, "label": l} for c, l in Dream.Visibility.choices],
             "popular_tags": [t.name for t in popular_tags],
             "themes": theme_counts(),
-            "tidy_available": tidy_available(),
         }
     )
 

@@ -38,7 +38,7 @@ export default function Privacy() {
         <li>Optional: gender, country and a short description such as your sleep habits</li>
       </ul>
       <p><strong>When you post a dream:</strong> the text of the dream and any details you add, such as the date, sleep and wake times, sleep quality, whether it was lucid, a nightmare or recurring, vividness, emotions and tags, along with your privacy and research choices.</p>
-      <p><strong>Voice typing:</strong> if you use <em>Speak your dream</em>, your browser turns your speech into text using its own speech service (Google in Chrome, Apple in Safari), under that company's privacy terms. We receive only the resulting text, and only if you publish it; we never receive or store audio.</p>
+      <p><strong>Voice typing and Tidy up:</strong> if you use <em>Speak your dream</em>, your browser turns your speech into text using its own speech service (Google in Chrome, Apple in Safari), under that company's privacy terms. We receive only the resulting text, and only if you publish it; we never receive or store audio. <em>Tidy up text</em> runs entirely on your device and sends nothing to us or anyone else.</p>
       <p><strong>Automatically:</strong> a login token stored in your browser so you stay signed in, and standard server logs (such as IP address, browser type and the pages requested) kept for security and troubleshooting.</p>
       <p>Dreams can contain sensitive information about you or others, such as health, sexuality or beliefs. Please only share what you are comfortable sharing, and avoid including real names or details that identify other people.</p>
 
@@ -88,7 +88,7 @@ export default function Privacy() {
       <h2>6. Sharing</h2>
       <p>We do not sell your personal data. We share it only:</p>
       <ul>
-        <li>with service providers who host and run the site for us (our hosting, database and email-sending providers), under contracts that let them use it only to provide that service. For example, your email address is passed to our email provider when we send you a password-reset link. If you use <strong>Tidy up text</strong> while writing a dream, the text in the box is sent to our AI provider (Anthropic) to fix grammar and spelling; it is used only to return the tidied text to you. Their servers may be located outside India;</li>
+        <li>with service providers who host and run the site for us (our hosting, database and email-sending providers), under contracts that let them use it only to provide that service. For example, your email address is passed to our email provider when we send you a password-reset link. Their servers may be located outside India;</li>
         <li>as de-identified research data, as described in section 5;</li>
         <li>when required by law, or to protect someone's safety.</li>
       </ul>
